@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЗП база — Староверов Александр (САН)</title><link rel="icon" href="data:,">
+<style>
+:root{--bg:#f3f4f6;--panel:#fff;--ink:#15171a;--ink2:#353a42;--mut:#5f6672;--faint:#9aa0aa;--line:#e2e5ea;--line2:#eef0f3;
+--top:#1a1e26;--top2:#262b35;--acc:#2f6fed;--acc2:#2560d6;
+--ok:#13795b;--okbg:#e6f5ee;--okln:#b5dfca;--exp:#b25e09;--expbg:#fff4e5;--expln:#f3d3a6;--over:#6d3fd6;--overbg:#f1ebfe;--overln:#d6c7fb;--err:#c0262d;--errbg:#fdecec}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+.num,.money,.kpi .v,td.num,th.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.num{text-align:right;white-space:nowrap}
+button{font:inherit}
+/* header */
+header{background:var(--top);color:#e8eaed;display:flex;align-items:center;gap:20px;padding:0 20px;height:52px;position:sticky;top:0;z-index:20}
+.logo{font-weight:650;font-size:15.5px;white-space:nowrap;letter-spacing:.1px}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:#a9b0bc;padding:0 13px;height:52px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-size:14px}
+nav button:hover{color:#fff}nav button.on{color:#fff;border-bottom-color:var(--acc)}
+header select{background:var(--top2);color:#e8eaed;border:1px solid #3a404c;border-radius:7px;height:34px;padding:0 10px;font:inherit;font-size:13.5px;max-width:240px}
+/* buttons */
+.btn{height:34px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-size:13.5px}
+.btn:hover{border-color:#c4c9d1;background:#fafbfc}.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn.ghost{background:none;border-color:transparent;color:var(--mut)}.btn.ghost:hover{background:#eef0f3}
+.btn.danger{color:var(--err);border-color:#f0c4c6}.btn.danger:hover{background:var(--errbg)}
+.btn.dangerfill{background:var(--err);border-color:var(--err);color:#fff}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px}
+.icon-btn{width:30px;height:30px;border-radius:7px;border:0;background:none;color:var(--faint);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--errbg);color:var(--err)}
+main{padding:18px 20px 30px;max-width:1640px;margin:0 auto}
+/* toolbar */
+.tools{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row .sp{flex:1}
+.row.sub{font-size:13px;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--ink)}
+.in{height:34px;border:1px solid var(--line);border-radius:7px;padding:0 10px;background:#fff;font-size:13.5px}
+.in:focus,textarea:focus{outline:2px solid #c9d8fb;border-color:var(--acc)}
+.search{width:300px}
+.row.sub .in{height:30px;font-size:13px}.row.sub input[type=date]{width:140px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;background:#fff;overflow:hidden;height:34px}
+.seg button{border:0;background:none;padding:0 12px;cursor:pointer;color:var(--mut);font-size:13.5px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}.seg button.on{background:#eef3fe;color:var(--acc);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:7px;cursor:pointer;user-select:none;white-space:nowrap;font-size:13.5px;color:var(--ink2)}
+.chk input{width:16px;height:16px;accent-color:var(--acc);margin:0}
+.lbl{color:var(--mut)}
+.fbtn{display:none}
+th.sortable{cursor:pointer;user-select:none}th.sortable:hover{color:var(--ink)}th.sortable.on{color:var(--ink)}th .ar{display:inline-block;width:12px;margin-left:3px;color:var(--acc)}th .qm{display:inline-flex;width:14px;height:14px;border-radius:50%;background:#e4e7ec;color:var(--mut);font-size:10px;align-items:center;justify-content:center;vertical-align:1px}
+.seg.big{height:36px}.seg.big button{padding:0 14px;font-size:14px}.seg .cnt{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:9px;background:#eef0f3;color:var(--mut);font-size:12px;font-weight:600;line-height:18px}.seg button.on .cnt{background:#dbe6fd;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 4px 0 11px;border-radius:14px;background:#e9effd;color:#2453b3;font-size:12.5px;font-weight:600}
+.chip button{border:0;background:none;color:#2453b3;cursor:pointer;width:20px;height:20px;border-radius:50%;font-size:15px;line-height:1}.chip button:hover{background:#d4e0fb}.dg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-right:6px}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px}
+.kpi .l{color:var(--mut);font-size:13px}.kpi .v{font-size:24px;font-weight:650;margin-top:2px;letter-spacing:-.2px}
+.kpi .s{font-size:12.5px;color:var(--mut);margin-top:6px}
+.kpi.exp .v{color:var(--exp)}.kpi.got .v{color:var(--ok)}
+.prog{height:6px;border-radius:3px;background:#edf0f3;margin-top:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.meta{font-size:13px;color:var(--mut);margin:0 2px 14px;display:flex;flex-wrap:wrap;gap:4px 18px}.meta b{color:var(--ink2);font-weight:600}
+/* tables */
+.selcell{width:34px;text-align:center;padding-left:8px!important;padding-right:4px!important}.selcell input{width:16px;height:16px;cursor:pointer;margin:0}.selrow>td{background:#eef4ff!important}.ocard.selrow{outline:2px solid #93b4f5}.selbar{position:sticky;bottom:10px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px auto 0;padding:10px 14px;background:#1f2937;color:#fff;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);width:max-content;max-width:100%}.selbar .btn{background:#fff}.selbar b{font-size:15px}.mcsel{margin-right:6px;width:17px;height:17px;vertical-align:middle}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 300px);min-height:200px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:#f8f9fb;color:var(--mut);font-weight:600;font-size:12.5px;text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tbody tr:hover td{background:#f9fafc}tr.click{cursor:pointer}
+tfoot td{position:sticky;bottom:0;background:#f8f9fb;font-weight:650;border-top:1px solid var(--line);border-bottom:0;z-index:2}
+.oid{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
+.addr{color:var(--mut);font-size:12.5px;max-width:330px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dash{color:var(--faint)}.zero{color:var(--faint)}
+.pair .of{color:var(--mut)}
+.pok{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-right:6px;border-radius:6px;vertical-align:middle;cursor:pointer}
+.pok input{width:15px;height:15px;margin:0;cursor:pointer;accent-color:#15803D}
+.pok.sug{outline:1.5px dashed #D97706;outline-offset:-2px;background:#FFFBEB}
+.pokc{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);cursor:pointer;margin-left:8px;white-space:nowrap}
+.pokc input{accent-color:#15803D;width:15px;height:15px;margin:0}
+.pokc.on{color:#15803D;font-weight:600}.pokc.sug{color:#B45309}
+.mclosed{display:inline-flex;flex-direction:column;align-items:flex-end;vertical-align:middle;line-height:1.25}
+.mclosed .mc{color:#15803D;font-weight:600;font-size:12.5px;white-space:nowrap}.mclosed .sub2{white-space:nowrap}
+.inf{font-style:normal;color:#64748B;font-weight:400;cursor:help}
+.rem small[title]{color:#15803D}
+body:has(#card.on) #toast{right:auto;left:18px}
+.ptools .t-s{display:none}
+@media(max-width:1200px){.ptools .search{width:170px;min-width:0;flex:0 1 170px}.ptools .t-l{display:none}.ptools .t-s{display:inline}.ptools .in{max-width:150px}}
+.mtbl{overflow-x:auto;-webkit-overflow-scrolling:touch}.mtbl table{min-width:640px}
+.sub2{font-size:12.5px;color:var(--mut);margin-top:1px;white-space:nowrap}
+.cmt{color:var(--ink2);max-width:220px;font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* status pill */
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:13px;border:1px solid;cursor:pointer;font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .12s}
+.pill.exp{color:var(--exp);background:var(--expbg);border-color:var(--expln)}.pill.exp:hover{background:#ffeccc}
+.pill.got{color:var(--ok);background:var(--okbg);border-color:var(--okln)}.pill.got:hover{background:#d8efe3}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.pill.big{height:32px;padding:0 14px;font-size:13.5px;border-radius:16px}
+/* remainder */
+.rem{font-weight:650;white-space:nowrap}.rem.exp{color:var(--exp)}.rem.ok{color:var(--ok)}.rem.over{color:var(--over)}.rem.done{color:var(--faint);font-weight:500}
+.rem small{display:block;font-weight:500;font-size:11.5px}
+/* tags */
+.tag{display:inline-block;padding:2px 8px;border-radius:5px;font-size:12px;font-weight:500;background:#eef0f3;color:#3f4651;white-space:nowrap}
+.tag.Предоплата{background:#e8effd;color:#2453b3}.tag.Общестрой{background:#ecebfd;color:#4535c4}.tag.Спецмонтаж{background:#fbe8f3;color:#9c2c69}
+.tag.Выезд{background:#f0f1f3;color:#525963}.tag.Премия{background:#fdf1dc;color:#93550a}.tag.Другое{background:#fdecec;color:#b3262d}
+.badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11.5px;font-weight:600;background:#fdf1dc;color:#93550a;margin-left:6px;vertical-align:1px}
+.chkok{color:var(--ok);font-weight:600}.chkbad{color:var(--err);font-weight:600}
+/* aside card */
+aside{position:fixed;top:52px;right:0;bottom:0;width:min(540px,100%);background:#fff;border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(15,20,30,.09);transform:translateX(105%);transition:transform .18s ease;z-index:15;display:flex;flex-direction:column}
+aside.on{transform:none}
+aside .hd{padding:16px 20px 14px;border-bottom:1px solid var(--line)}
+aside .hd .t{display:flex;align-items:center;gap:10px}aside h2{margin:0;font-size:19px;font-variant-numeric:tabular-nums;flex:1}
+aside .scroll{overflow:auto;flex:1;padding:4px 20px 20px}
+aside .ft{border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:8px;align-items:center;background:#fff}
+.sum3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px}
+.sum3>div{border:1px solid var(--line);border-radius:9px;padding:9px 11px}.sum3 .l{font-size:12px;color:var(--mut)}.sum3 .v{font-size:17px;font-weight:650;font-variant-numeric:tabular-nums}
+.sec{font-weight:650;font-size:13.5px;margin:20px 0 8px;color:var(--ink)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13.5px}.kv>span:first-child{color:var(--mut)}
+.fld{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}.fld>label{color:var(--mut);font-size:12.5px;font-weight:600}
+.fld .in{width:100%}.fld textarea{min-height:76px;border:1px solid var(--line);border-radius:7px;padding:8px 10px;resize:vertical;font-size:13.5px}
+.help{font-size:12px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(18,21,27,.45);display:none;align-items:flex-start;justify-content:center;z-index:40;padding:70px 16px;overflow:auto}
+.modal.on{display:flex}.box{background:#fff;border-radius:12px;width:min(620px,100%);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.box h3{margin:0;padding:16px 20px;border-bottom:1px solid var(--line);font-size:16px}.box .bd{padding:18px 20px}.box .ft{padding:12px 20px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;align-items:center}
+.dz{border:2px dashed #c9d2e0;border-radius:10px;padding:22px;text-align:center;color:var(--mut);cursor:pointer;background:#fafbfd;transition:.12s}
+.dz:hover,.dz.hot{border-color:var(--acc);background:#f1f5fe;color:var(--acc)}
+.dz b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:2px}
+.flist{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.fitem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px}
+.fitem .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:8px;font-size:13.5px}
+.res .fn{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res.ok{border-color:var(--okln);background:var(--okbg)}.res.warn{border-color:var(--expln);background:var(--expbg)}.res.err{border-color:#f3b8b8;background:var(--errbg)}
+.drop{position:fixed;inset:0;background:rgba(26,30,38,.55);display:none;align-items:center;justify-content:center;z-index:50}
+.drop.on{display:flex}.drop div{background:#fff;border:2px dashed var(--acc);border-radius:14px;padding:44px 64px;font-size:18px}
+#toast{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:440px}
+#toast div{background:var(--top);color:#fff;padding:11px 14px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:13.5px}
+#toast div.err{background:var(--err)}
+.empty{padding:48px 20px;text-align:center;color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:10px}
+.panel h3{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px}.panel .bd{padding:16px 18px}.panel .ft{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stack{display:flex;flex-direction:column;gap:14px;max-width:760px}
+/* sheets */
+tr .rowact{opacity:0;transition:opacity .1s}tr:hover .rowact,.rowact:focus{opacity:1}
+tr.trash td{color:var(--faint)}
+.trashhd{margin:22px 0 8px;font-weight:650;font-size:13.5px;color:var(--mut);cursor:pointer;user-select:none}
+/* months chart */
+.mchart{display:flex;flex-direction:column;gap:12px;padding:16px 18px}
+.mrow{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center;font-size:13.5px}
+.mbar{display:flex;height:22px;border-radius:5px;overflow:hidden;background:#f0f2f5}
+.mbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);padding:0 18px 16px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c);vertical-align:-1px}
+/* mobile cards */
+.cards{display:none}
+.ocard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.ocard .top{display:flex;align-items:center;gap:8px}.ocard .top .oid{flex:1}
+.ocard .n3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.ocard .n3 .l{font-size:11.5px;color:var(--mut)}.ocard .n3 .v{font-weight:650;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ header{flex-wrap:wrap;height:auto;padding:8px 12px 0;gap:8px}.logo{flex:1}nav{order:3;flex:none;width:calc(100% + 24px);margin:0 -12px;padding:0 6px}nav button{height:42px}
+ header select{max-width:200px}#btnImport{order:2;margin-left:auto}aside{top:0;width:100%}
+ main{padding:12px}
+ .search{width:auto;flex:1}.fbtn{display:inline-flex}
+ .tools .row.sub{display:none}.dg{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px 6px}.dg .lbl{grid-column:1/3}.dsh{display:none}.dg input[type=date]{width:100%!important}.tools.open .row.sub{display:flex}
+ .hide-m{display:none!important}
+ .kpis{grid-template-columns:1fr 1fr 1fr;gap:6px}.kpi{padding:9px 10px}.kpi .v{font-size:16px}.kpi .l{font-size:11.5px}.kpi .s{display:none}
+ .tbl.objtbl{display:none}.cards{display:block}
+ .sum3 .v{font-size:15px}.mrow{grid-template-columns:80px 1fr 80px}
+}
+.qm{display:inline-flex;width:14px;height:14px;border-radius:50%;background:#e4e7ec;color:var(--mut);font-size:10px;font-weight:600;align-items:center;justify-content:center;vertical-align:1px;cursor:help}
+.qf{display:flex;flex-wrap:wrap;gap:6px}.qbtn{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:#fff;color:var(--ink2);cursor:pointer;font-size:13px;white-space:nowrap}
+.qbtn:hover{border-color:#c4c9d1}.qbtn.on{background:#1a1e26;border-color:#1a1e26;color:#fff}.qbtn .cnt{display:inline-block;min-width:20px;padding:0 6px;margin-left:3px;border-radius:9px;background:#eef0f3;color:var(--mut);font-size:11.5px;font-weight:600;line-height:17px}.qbtn.on .cnt{background:#3a404c;color:#fff}
+.badge.man{background:#e8effd;color:#2453b3}.badge.dup{background:#fdecec;color:#b3262d}.badge.arc{background:#eef0f3;color:#5f6672}
+.banner{display:flex;align-items:center;gap:12px;border:1px solid;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13.5px}
+.banner.warn{background:#fff8ec;border-color:#f3d3a6;color:#5b3a07}.banner.sm{padding:8px 12px;margin:12px 0 0;font-size:13px}
+.bic{width:22px;height:22px;border-radius:50%;background:var(--exp);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none;font-size:13px}
+.warnmark{color:#c46a00;margin-left:5px;font-weight:700;cursor:help}
+.rv{width:18px;height:18px;border-radius:50%;border:0;background:#f59e0b;color:#fff;font-weight:800;font-size:12px;line-height:18px;padding:0;margin-right:7px;cursor:pointer;vertical-align:1px;box-shadow:0 0 0 3px #fdf0d5}.rv:hover{background:#d97706}
+.rvok{display:inline-block;width:18px;margin-right:5px;color:var(--ok);font-weight:700;font-size:12px;cursor:help}
+.rvlist{margin:4px 0 0;padding-left:18px}.rvlist li{margin:2px 0}.rvbox{align-items:flex-start}.rvdone{margin-top:12px;font-size:13px;color:var(--ok)}
+.copyw{margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lnk{color:var(--acc);cursor:pointer;text-decoration:none}.lnk:hover{text-decoration:underline}
+tr.excl td{color:var(--faint)}tr.excl td .amt,.ocard.excl .amt,tr.excl .amt{text-decoration:line-through;color:var(--faint)}tr.excl .tag{opacity:.55}
+tr.susp td{background:#fffaf2}tr.arcrow td{opacity:.6}
+.dupbox{margin-top:5px;white-space:normal;max-width:640px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.dupbox .help{flex:1 1 100%;order:2}.dupbox .badge{order:0}.dupbox .btn{order:1}.dupbox .btn.sm{height:26px}
+.cfin{width:100%;min-width:110px;height:30px;border:1px solid transparent;border-radius:6px;background:transparent;padding:0 7px;font-size:13.5px;transition:border-color .1s,background .1s}
+td .cfin:hover{border-color:var(--line);background:#fff}.cfin:focus{border-color:var(--acc);background:#fff;outline:2px solid #c9d8fb}.cfin.num{text-align:right}
+select.cfin{-webkit-appearance:none;appearance:none;cursor:pointer}td select.cfin:hover,select.cfin:focus{background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%239aa0aa%27/%3E%3C/svg%3E") no-repeat right 8px center;padding-right:22px}.cfcard select.cfin{background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M0 0l5 6 5-6z%27 fill=%27%239aa0aa%27/%3E%3C/svg%3E") no-repeat right 10px center}
+.cfin.saved{background:var(--okbg)!important;border-color:var(--okln)!important}.cfchk{width:17px;height:17px;accent-color:var(--acc)}
+.cfcard .cfin{border-color:var(--line);background:#fff;height:34px}
+td.cfcell{padding:5px 8px;vertical-align:middle}
+.citem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:6px;background:#fff}
+.citem.drag{opacity:.4}.citem.arch{background:#fafbfc}.grip{cursor:grab;color:var(--faint);letter-spacing:-2px;user-select:none;padding:0 2px}
+.in.sm{height:28px;font-size:13px}.cname{flex:1;min-width:160px;max-width:300px}
+.newcol{display:grid;grid-template-columns:1fr 170px auto;gap:8px;align-items:end}
+.sarlist{display:flex;flex-direction:column;gap:4px}
+.sitem{display:grid;grid-template-columns:110px 90px 1fr 30px 30px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.sitem.del{grid-template-columns:110px 90px 1fr auto;color:var(--faint)}.sitem .sm{color:var(--mut)}.sitem .sc{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sitem .icon-btn.ed:hover{background:#eef3fe;color:var(--acc)}
+.sadd{display:grid;grid-template-columns:110px 130px 1fr auto;gap:6px;margin-top:8px}.sadd .in{height:32px;min-width:0}
+.ctbl td,.ctbl th{padding:7px 8px}
+.hero{padding:22px 24px;margin-bottom:14px;background:linear-gradient(180deg,#fff,#fbfcfe)}.hero .ht{font-size:20px;font-weight:650;letter-spacing:-.2px}.hero .hs{color:var(--mut);margin-top:3px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}.step{display:flex;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.step>b{width:26px;height:26px;border-radius:50%;background:#e9effd;color:var(--acc);display:inline-flex;align-items:center;justify-content:center;flex:none}.step .st{font-weight:600;margin-bottom:2px}
+.prev{background:#f5f8fe;border:1px solid #dbe5fb;border-radius:8px;padding:9px 12px;font-size:13px;color:var(--ink2);margin-top:4px}
+/* v3 */
+:root{--sel:#1E3A8A}
+.seg button.on{background:var(--sel)!important;color:#fff!important}.seg button.on .cnt{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.qbtn.on{background:var(--sel)!important;border-color:var(--sel)!important;color:#fff}.qbtn.on .cnt{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.rv{background:#E11D48!important;box-shadow:0 0 0 3px #ffe4ea!important}.rv:hover{background:#be123c!important}
+.badge{background:#fff;border:1px solid #d5d9e0;color:#5f6672;font-weight:500}.badge.man,.badge.arc{background:#fff;border:1px solid #d5d9e0;color:#5f6672}.badge.dup{background:#fdecec;border:1px solid #f6c4c7;color:#b3262d;font-weight:600}
+.prog{display:flex}.prog i.over{background:#7c3aed;border-radius:0 3px 3px 0}.kpi .s .ovr{color:#6d3fd6;font-weight:600}
+.modal{align-items:flex-start;padding:6vh 16px}.modal .box{max-height:88vh;display:flex;flex-direction:column}.modal .box>h3{flex:none}.modal .box>.bd{overflow:auto;flex:1;min-height:0}.modal .box>.ft{flex:none;background:#fff;border-radius:0 0 12px 12px}
+#mCols .box{max-height:85vh}
+td.stk1,td.stk2{background:#fff}th.stk1,th.stk2{z-index:4;background:#f8f9fb}.stk1{position:sticky;left:0;z-index:1;min-width:136px;width:136px}.stk2{position:sticky;left:136px;z-index:1;box-shadow:inset -1px 0 0 var(--line)}.stk2.first{left:0}
+tbody tr:hover td.stk1,tbody tr:hover td.stk2{background:#f9fafc}tr.susp td.stk1,tr.susp td.stk2{background:#fffaf2}
+.cmt{min-width:170px;max-width:260px}
+.fbtn{display:inline-flex}.tools .row.sub{display:none}.tools.open .row.sub{display:flex}
+.fab{display:none}
+.banner .short{display:none}
+.dt{width:118px;font-variant-numeric:tabular-nums}.dt.bad{border-color:var(--err)!important;outline:2px solid #f8d0d2}
+.sadd2{display:grid;grid-template-columns:1fr 170px;gap:6px;margin-top:10px}.sadd2 .in{height:34px;min-width:0}.sadd2 .full{grid-column:1/3;display:flex;gap:6px}.sadd2 .full .in{flex:1}
+.okflash{color:var(--ok);font-weight:600;font-size:13px;margin-left:8px;transition:opacity .6s}
+.editv{display:inline-flex;align-items:center;gap:4px}.editv .icon-btn{width:26px;height:26px}.editv .icon-btn:hover{background:#eef3fe;color:var(--acc)}
+.ico-up{display:none}
+.stack2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start;max-width:1200px}.stack2>div{display:flex;flex-direction:column;gap:14px}
+.closebox{display:flex;align-items:center;gap:12px;justify-content:space-between;background:#fbfbfc;border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:12px}
+@media(max-width:1100px){.stack2{grid-template-columns:1fr}}
+@media(max-width:760px){
+ header{flex-wrap:wrap;padding:8px 10px 0;gap:8px}.logo{flex:1;font-size:15px}header select{max-width:56vw;height:34px;font-size:13px}
+ #btnImport{width:38px;padding:0;justify-content:center}#btnImport .t{display:none}#btnImport .ico-up{display:inline}
+ nav{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent 0,#000 14px,#000 calc(100% - 28px),transparent)}
+ .banner{padding:8px 12px;margin-bottom:8px;flex-wrap:nowrap}.banner .long{display:none}.banner .short{display:inline;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.banner .bic{display:none}.banner .btn.sm{height:28px}.banner .hide-m{display:none}
+ .tools{margin-bottom:8px;gap:6px}.tools:not(.open) .qf{display:none}.tools .row{gap:6px}
+ .seg.big{height:34px;width:100%}.seg.big button{flex:1;padding:0 6px;font-size:13px}
+ .meta{display:none}.kpis{margin-bottom:8px}
+ .hero{padding:14px 16px;margin-bottom:10px}.hero .ht{font-size:17px}.hero .hs,.hero .steps{display:none}
+ .fab{display:flex;position:fixed;right:16px;bottom:20px;width:56px;height:56px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:30px;line-height:1;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(47,111,237,.45);z-index:12;cursor:pointer}
+ #btnNewObj{display:none}
+ #mObj .grid2{grid-template-columns:1fr}#mObj .box{width:100%;max-width:100%}#mObj .in,#mObj textarea{width:100%;min-width:0;box-sizing:border-box}
+ body:has(#card.on) #toast{left:12px;right:12px;bottom:78px;max-width:none}
+ .sadd2{grid-template-columns:1fr 1fr}
+ .seg.big button{white-space:nowrap}.seg .cnt{min-width:18px;padding:0 5px;font-size:11px}
+ .ocard .top{flex-wrap:wrap;row-gap:4px}.ocard .top .oid{white-space:normal}
+ .dg .dt{width:100%!important}
+}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.qf{width:100%}.sadd{grid-template-columns:1fr 1fr}.sadd .in:nth-child(3){grid-column:1/3}.newcol{grid-template-columns:1fr}.banner{flex-wrap:wrap}}
+
+
+/* экран ключа доступа */
+#gate{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#gate.on{display:flex}
+#gate .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:26px 28px;width:min(440px,100%);box-shadow:0 10px 40px rgba(0,0,0,.08)}
+#gate h2{margin:0 0 6px;font-size:19px}#gate p{color:var(--mut);margin:0 0 14px}
+#gate .row{display:flex;gap:8px}#gate input{flex:1;min-width:0}
+#gate .err{color:var(--err);margin-top:10px;font-size:13px;min-height:18px}
+</style></head><body>
+<div id="gate"><div class="box"><h2>ЗП база — Староверов Александр</h2><p>Введите ключ доступа из ссылки, которую вам прислали. Ключ сохранится в этом браузере.</p>
+<div class="row"><input class="in" id="gateKey" placeholder="Ключ доступа" autocomplete="off"><button class="btn pri" id="gateGo">Открыть</button></div><div class="err" id="gateErr"></div></div></div>
+<header>
+  <div class="logo">ЗП база · САН</div>
+  <nav id="tabs">
+    <button data-t="objects" class="on">Объекты</button>
+    <button data-t="payments">Выплаты</button>
+    <button data-t="months">По месяцам</button>
+    <button data-t="sheets">Листки</button>
+    <button data-t="settings">Настройки</button>
+  </nav>
+  <select id="est" title="Чьи выплаты показывать (колонка «Сдача» в листке)"></select>
+  <button class="btn pri" id="btnImport" title="Загрузить PDF-листки"><span class="ico-up">⬆</span><span class="t">Загрузить PDF</span></button>
+</header>
+<main id="main"></main>
+<aside id="card"></aside>
+<div class="drop" id="drop"><div>Отпустите PDF-листки, чтобы загрузить</div></div>
+<div class="modal" id="mImport"><div class="box">
+  <h3>Загрузка листков</h3>
+  <div class="bd">
+    <div class="fld"><label>Месяц выплаты</label><select class="in" id="impMonth" style="width:200px"></select><span class="help">В листке даты нет — месяц потом можно поменять во вкладке «Листки».</span></div>
+    <div class="dz" id="dz"><b>Перетащите PDF сюда</b>или нажмите, чтобы выбрать файлы</div>
+    <input type="file" id="fileIn" accept=".pdf" multiple hidden>
+    <div class="flist" id="impFiles"></div>
+    <div id="impRes"></div>
+  </div>
+  <div class="ft"><button class="btn" id="impClose">Закрыть</button><button class="btn pri" id="impGo">Загрузить</button></div>
+</div></div>
+<div class="modal" id="mObj"><div class="box">
+  <h3>Новый объект</h3>
+  <div class="bd">
+    <div class="grid2"><div class="fld"><label>ID объекта *</label><input class="in" id="nId" placeholder="например 4211026216429"></div>
+    <div class="fld"><label>Сделка в Амо</label><input class="in" id="nDeal" placeholder="необязательно"></div></div>
+    <div class="fld"><label>Адрес</label><input class="in" id="nAddr" placeholder="город, улица, дом, квартира"></div>
+    <div class="grid2"><div class="fld"><label>Общестрой, ₽</label><input class="in" id="nBase" inputmode="decimal" placeholder="от него считается план"></div>
+    <div class="fld"><label>Скидка, %</label><input class="in" id="nDisc" inputmode="decimal" placeholder="0"></div>
+    <div class="fld"><label>Спецмонтаж, ₽</label><input class="in" id="nSpec" inputmode="decimal" placeholder="для справки"></div>
+    <div class="fld"><label>Дата подписания</label><input class="in dt" id="nSign" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" style="width:100%"></div>
+    <div class="fld"><label>Ожидается по сарафану, ₽</label><input class="in" id="nSarExp" inputmode="decimal" placeholder="необязательно"></div>
+    <div class="fld" style="justify-content:flex-end"><label class="chk" style="height:34px" title="Ставится сама, если вписана сумма сарафана"><input type="checkbox" id="nSar"> Сарафан <span class="help">(ставится сама при сумме)</span></label></div></div>
+    <div class="fld"><label>Комментарий</label><textarea id="nCom" placeholder="Например: договор подписан, в Амо ещё не внесли"></textarea></div>
+    <div class="prev" id="nPrev"></div><div id="nErr"></div>
+    <p class="help" style="margin:10px 0 0">Объект будет помечен «вручную». Если позже он появится в выгрузке Амо с тем же ID — данные объединятся, вписанные вами поля сохранятся.</p>
+  </div>
+  <div class="ft"><button class="btn" id="nCancel">Отмена</button><button class="btn pri" id="nGo">Добавить объект</button></div>
+</div></div>
+<div class="modal" id="mCols"><div class="box" style="width:min(640px,100%)">
+  <h3 id="colsT">Столбцы</h3>
+  <div class="bd">
+    <p class="help" style="margin:0 0 10px">Галочка — показывать столбец. Перетащите за ⋮⋮, чтобы поменять порядок. Ваши столбцы можно переименовать и убрать в архив — значения не пропадут.</p>
+    <div id="colsList"></div><div id="colsArch"></div>
+    <div class="sec">Добавить свой столбец</div>
+    <div class="newcol"><div class="fld" style="margin:0"><label>Название</label><input class="in" id="ncName" placeholder="например «Прораб» или «Акт подписан»"></div>
+    <div class="fld" style="margin:0"><label>Тип</label><select class="in" id="ncType"><option value="text">Текст</option><option value="number">Число</option><option value="money">Деньги, ₽</option><option value="date">Дата</option><option value="checkbox">Галочка</option><option value="choice">Список вариантов</option></select></div>
+    <button class="btn pri" id="ncAdd">Добавить</button></div>
+    <div class="fld" id="ncOptsW" style="display:none;margin-top:8px"><label>Варианты списка (каждый с новой строки или через запятую)</label><textarea id="ncOpts" style="min-height:60px" placeholder="Петров&#10;Сидоров"></textarea></div>
+  </div>
+  <div class="ft"><button class="btn ghost" id="colsReset" style="margin-right:auto">Вид по умолчанию</button><button class="btn pri" id="colsClose">Готово</button></div>
+</div></div>
+<div class="modal" id="mReview"><div class="box" style="width:min(520px,100%)"><h3 id="rvT"></h3><div class="bd" id="rvB"></div><div class="ft"><button class="btn ghost" id="rvOpen" style="margin-right:auto">Открыть карточку</button><button class="btn" onclick="$('#mReview').classList.remove('on')">Закрыть</button><button class="btn pri" id="rvOk">Проверено</button></div></div></div>
+<div class="modal" id="mConfirm"><div class="box" style="width:min(460px,100%)"><h3 id="cfT"></h3><div class="bd" id="cfB"></div><div class="ft"><button class="btn" id="cfNo">Отмена</button><button class="btn dangerfill" id="cfYes"></button></div></div></div>
+<div id="toast"></div>
+<script src="vendor/pdf.min.js"></script>
+<script src="parser.js"></script>
+<script src="store.js"></script>
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>Math.round(v).toLocaleString('ru-RU').replace(/[\u00a0,]/g,'\u2009').replace('-','−');
+// единые правила: нет данных — «—», ноль — «0» (бледный)
+const rub=v=>v==null||v===''?'<span class="dash">—</span>':Math.abs(v)<0.5?'<span class="zero">0</span>':fmt(v);
+const rubT=v=>v==null?'—':fmt(v);
+const pct=v=>v==null?'—':(+v).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%';
+const MON=['','январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const monName=m=>{if(!m||m==='—')return'—';const[y,mm]=m.split('-');return (MON[+mm]||mm)+' '+y};
+const cleanAddr=a=>String(a||'').replace(/https?:\/\/\S+/g,'').replace(/метро\s*[—-]\s*/gi,'м. ').replace(/[«»"]/g,'').replace(/\s*,\s*/g,', ').replace(/\s+/g,' ').replace(/[,\s]+$/,'').trim();
+const isMobile=()=>matchMedia('(max-width:760px)').matches;
+const CATC={'Предоплата':'#5b8def','Общестрой':'#6c5ce7','Спецмонтаж':'#d0559a','Выезд':'#a3a9b3','Премия':'#e3a23b','Другое':'#e0656b','Сарафан':'#14B8A6'};
+let META={},TAB='objects',PEND=[],EVID=0,CARD=null,FOPEN=false;
+const DF={sign_from:'',sign_to:'',sign_none:'',dist_from:'',dist_to:''};
+const ST={objects:{q:'',status:'',with_amo:'1',review:'',not_amo:'',deviates:'',dups:'',manual:'',archived:'',deleted:'',...DF},payments:{q:'',category:'',month:'',dup:'',sheet:'',review:''}};
+// ---------- даты дд.мм.гггг и месяцы по-русски (не зависят от языка браузера) ----------
+const ru2iso=v=>{const m=/^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(v||'').trim());if(!m)return null;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==+m[2]-1?`${m[3]}-${m[2]}-${m[1]}`:null};
+const iso2ru=v=>v&&/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(8,10)+'.'+v.slice(5,7)+'.'+v.slice(0,4):(v||'');
+function dtIn(attrs,iso,w){return `<input class="in dt" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" value="${esc(iso2ru(iso))}" ${attrs} ${w?`style="width:${w}"`:''}>`}
+const dtVal=el=>{const v=el.value.trim();if(!v)return '';const i=ru2iso(v);return i===null?null:i};
+document.addEventListener('input',e=>{const el=e.target;if(!el.classList||!el.classList.contains('dt'))return;const d=el.value.replace(/\D/g,'').slice(0,8);let o=d;if(d.length>4)o=d.slice(0,2)+'.'+d.slice(2,4)+'.'+d.slice(4);else if(d.length>2)o=d.slice(0,2)+'.'+d.slice(2);if(o!==el.value)el.value=o;el.classList.toggle('bad',o.length===10&&ru2iso(o)===null)},true);
+function monOpts(sel){const now=new Date(),a=[];for(let y=now.getFullYear()+0,m=now.getMonth()+2;;m--){if(m<1){m=12;y--}const k=y+'-'+String(m).padStart(2,'0');a.push(k);if(y<2024)break}
+ if(sel&&!a.includes(sel))a.push(sel);a.sort().reverse();return a.map(k=>`<option value="${k}" ${k===sel?'selected':''}>${monName(k).replace(/^./,c=>c.toUpperCase())}</option>`).join('')}
+const monSel=(attrs,sel)=>`<select class="in" ${attrs}>${monOpts(sel)}</select>`;
+const fmtSp=v=>v===''||v==null||isNaN(v)?'':Math.round(v*100)/100===Math.round(v)?Math.round(v).toLocaleString('ru-RU').replace(/[\u00a0\u202f,]/g,' '):String(v).replace('.',',');
+const parseNum=v=>{const n=parseFloat(String(v??'').replace(/[\s\u2009\u00a0\u202f₽%]/g,'').replace(',','.'));return isNaN(n)?null:n};
+function moneyIn(el){if(!el)return;el.addEventListener('blur',()=>{const n=parseNum(el.value);if(n!=null)el.value=fmtSp(n)});el.addEventListener('focus',()=>{const n=parseNum(el.value);if(n!=null)el.value=String(n).replace('.',',')})}
+async function api(u,o){return ZPStore.handle(u,o)}
+function downloadText(name,text,type){const b=new Blob([text],{type:type||'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function toast(t,err){const d=document.createElement('div');d.textContent=t;if(err)d.className='err';$('#toast').append(d);setTimeout(()=>d.remove(),err?9000:4500)}
+function qs(o){return Object.entries(o).filter(([k,v])=>v!==''&&v!=null).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&')}
+const est=()=>$('#est').value;
+function confirmDlg(title,html,ok){return new Promise(res=>{$('#cfT').textContent=title;$('#cfB').innerHTML=html;$('#cfYes').textContent=ok;$('#mConfirm').classList.add('on');
+ const done=v=>{$('#mConfirm').classList.remove('on');res(v)};$('#cfYes').onclick=()=>done(true);$('#cfNo').onclick=()=>done(false)})}
+
+async function loadMeta(){META=await api('api/meta');const s=$('#est'),cur=s.value||localStorage.est||META.cfg.default_estimator;
+ s.innerHTML='<option value="">Все сметчики</option>'+META.estimators.map(e=>`<option>${esc(e)}</option>`).join('');s.value=META.estimators.includes(cur)||cur===''?cur:META.cfg.default_estimator}
+$('#est').onchange=()=>{localStorage.est=est();render()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{KEEP.clear();TAB=b.dataset.t;history.replaceState(null,'',location.pathname+location.search+'#'+TAB);document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));closeCard();render()});
+function bindFilters(key){document.querySelectorAll('[data-f]').forEach(el=>{el.oninput=el.onchange=()=>{let v;if(el.classList.contains('dt')){v=dtVal(el);if(v===null||(el.value&&el.value.length<10))return}else v=el.type==='checkbox'?(el.checked?'1':''):el.value;ST[key][el.dataset.f]=v;clearTimeout(window._t);window._t=setTimeout(()=>render(true),220)}});
+ document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{KEEP.clear();ST[key][b.dataset.seg]=b.dataset.v;render()});
+ const fb=$('#fbtn');if(fb)fb.onclick=()=>{FOPEN=!FOPEN;render()};
+ }
+async function render(keepFocus){
+ const a=document.activeElement,fid=a&&a.dataset?a.dataset.f:null,pos=a&&a.selectionStart;
+ const fn={objects:rObjects,payments:rPayments,months:rMonths,sheets:rSheets,settings:rSettings}[TAB]||rObjects;
+ const sameTab=window._lastTab===TAB,wy=window.scrollY,tbs=[...document.querySelectorAll('#main .tbl,#main .mtbl')].map(e=>[e.scrollTop,e.scrollLeft]);
+ try{await fn()}catch(e){$('#main').innerHTML=`<div class="res err">Ошибка: ${esc(e.message)}</div>`}
+ if(sameTab){document.querySelectorAll('#main .tbl,#main .mtbl').forEach((e,i)=>{if(tbs[i]){e.scrollTop=tbs[i][0];e.scrollLeft=tbs[i][1]}});window.scrollTo(window.scrollX,wy)}
+ window._lastTab=TAB;
+ if(keepFocus&&fid){const el=document.querySelector(`[data-f="${fid}"]`);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
+}
+// ---------- общие куски ----------
+function pill(o,big){const g=o.status==='done';return `<button class="pill ${g?'got':'exp'} ${big?'big':''}" title="${o.status_auto&&g?'Поставлено автоматически: отмечены обе выплаты. ':''}Нажмите, чтобы переключить статус. Строка останется на месте." onclick="event.stopPropagation();setStatus('${esc(o.object_id)}',${!g})"><span class="dot"></span>${g?'Получено':'Ожидается'}</button>`}
+const KEEP=new Set();
+const SEL=new Set();
+function selCell(o){return `<input type="checkbox" class="selchk" data-sel="${esc(o.object_id)}" ${SEL.has(o.object_id)?'checked':''} onclick="event.stopPropagation()" onchange="selToggle(this)" aria-label="Выбрать сделку ${esc(o.object_id)}">`}
+function selToggle(el){const id=el.dataset.sel;if(el.checked)SEL.add(id);else SEL.delete(id);document.querySelectorAll('.selchk').forEach(x=>{if(x.dataset.sel===id)x.checked=el.checked});syncSelRows();ensureSelBar()}
+function selAll(el){document.querySelectorAll('.selchk').forEach(x=>{x.checked=el.checked;if(el.checked)SEL.add(x.dataset.sel);else SEL.delete(x.dataset.sel)});syncSelRows();ensureSelBar()}
+function selClear(){SEL.clear();document.querySelectorAll('.selchk').forEach(x=>x.checked=false);syncSelRows();ensureSelBar()}
+function syncSelRows(){document.querySelectorAll('[data-oid]').forEach(tr=>tr.classList.toggle('selrow',SEL.has(tr.dataset.oid)));
+ const all=[...new Set([...document.querySelectorAll('.selchk')].map(x=>x.dataset.sel))],a=document.getElementById('selAll');if(a){const n=all.filter(id=>SEL.has(id)).length;a.checked=all.length>0&&n===all.length;a.indeterminate=n>0&&n<all.length}}
+function drawSelBar(){const b=document.getElementById('selbar');if(!b)return;if(!SEL.size){b.remove();return}
+ const dv=ST.objects.deleted==='1';b.innerHTML=`<b>Выбрано ${SEL.size}</b>${dv?`<button class="btn sm pri" onclick="selBulk(0)">Восстановить выбранные</button>`:`<button class="btn sm" style="color:var(--over,#c0392b)" onclick="selBulk(1)">Удалить выбранные</button>`}<button class="btn sm" onclick="selClear()">Снять выделение</button>`}
+function ensureSelBar(){let b=document.getElementById('selbar');if(!SEL.size){if(b)b.remove();return}if(!b){$('#main').insertAdjacentHTML('beforeend','<div class="selbar" id="selbar"></div>')}drawSelBar();syncSelRows()}
+function selWord(n){return plural(n,'сделку','сделки','сделок')}
+async function selBulk(del){const ids=[...SEL],n=ids.length;if(!n)return;
+ if(!await confirmDlg(del?'Удалить выбранные сделки?':'Восстановить выбранные сделки?',del?`Будет удалено <b>${selWord(n)}</b>. Они пропадут из списков и итогов. Из базы ничего не стирается — вернуть можно фильтром «Удалённые».`:`Будет восстановлено <b>${selWord(n)}</b>.`,del?'Удалить':'Восстановить'))return;
+ try{const r=await api('api/objects/bulk',{method:'POST',body:JSON.stringify({object_ids:ids,deleted:del?1:0})});SEL.clear();toast(del?`Удалено сделок: ${r.n}. Вернуть: фильтр «Удалённые»`:`Восстановлено сделок: ${r.n}`);closeCard();await render()}catch(e){toast(e.message,true)}}
+
+function pairK(o,k){const got=o[k==='pre_ok'?'r_Предоплата':'r_Общестрой'],plan=o[k==='pre_ok'?'plan_prepay':'plan_second'],sh=o[k==='pre_ok'?'pre_short':'p2_short'];
+ if(o[k]&&sh)return `<span class="pair mclosed" title="Отмечено вручную «получена», а в листках меньше на ${fmt(plan-(got||0))} — остаток этой части не ждём"><span class="mc">закрыто вручную <i class="inf">ℹ</i></span><span class="sub2">по листкам ${got?fmt(got):'0'} / ${fmt(plan)}</span></span>`;
+ return pair(got,plan)}
+function pokc(o,k){const on=!!o[k],sug=!on&&o[k==='pre_ok'?'pre_suggest':'p2_suggest'];return `<label class="pokc ${on?'on':''} ${sug?'sug':''}" title="${sug?'По листкам пришло полностью — нажмите, чтобы отметить как полученную. ':''}Когда отмечены обе выплаты, статус станет «Получено» (если у объекта нет сарафана)."><input type="checkbox" ${on?'checked':''} onchange="setPayOk('${esc(o.object_id)}','${k}',this.checked)">${on?'получена':sug?'отметить?':'получена'}</label>`}
+function pok(o,k){const on=!!o[k],sug=!on&&o[k==='pre_ok'?'pre_suggest':'p2_suggest'],nm=k==='pre_ok'?'Предоплата получена':'2-я выплата получена';
+ return `<label class="pok ${sug?'sug':''}" onclick="event.stopPropagation()" title="${sug?'По листкам пришло полностью — нажмите, чтобы отметить как полученную. ':nm+'. '}Галочки ставите вы; когда отмечены обе — статус станет «Получено» (если нет сарафана)."><input type="checkbox" ${on?'checked':''} onchange="setPayOk('${esc(o.object_id)}','${k}',this.checked)"></label>`}
+async function setPayOk(id,k,v){KEEP.add(id);try{const r=await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,[k]:v?1:0})});const nm=k==='pre_ok'?'Предоплата':'2-я выплата';
+ toast(r.auto==='done'?`${id}: обе выплаты получены — статус «Получено»`:r.held==='sarafan'?`${id}: обе выплаты отмечены, но у объекта есть сарафан — статус остаётся «Ожидается», поменяйте сами, когда сарафан придёт`:r.auto==='expected'?`${id}: отметка снята — статус снова «Ожидается»`:`${id}: ${nm} — ${v?'отмечена как полученная':'отметка снята'}`);
+ await render();if(CARD===id)openCard(id)}catch(e){toast(e.message,true)}}
+async function setStatus(id,done){KEEP.add(id);await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,status:done?'done':'expected'})});toast(`${id}: ${done?'«Получено» — всё по объекту пришло':'снова «Ожидается»'}`);await render();if(CARD===id)openCard(id)}
+function remCell(o){const r=o.remaining;const cm=o.closed_manual>0.5?`<small title="Отмечено галочкой «получена», в листках меньше — этот остаток не ждём">закрыто вручную ${fmt(o.closed_manual)}</small>`:'';
+ if(r==null)return `<span class="dash" title="Нет общестроя — план не посчитать. Впишите общестрой в карточке объекта.">—</span>`;
+ if(r<-0.5)return `<span class="rem over">${fmt(-r)}<small>переплата</small></span>`;
+ if(r<=0.5)return cm?`<span class="rem ok">0${cm}</span>`:`<span class="rem ok">0<small>всё пришло</small></span>`;
+ if(o.status==='done')return `<span class="rem done" title="Отмечено «Получено» — остаток не ждём">${fmt(r)}<small>не ждём</small></span>`;
+ return `<span class="rem exp">${fmt(r)}${o.sarafan_remaining>0.5?'<small style="color:var(--mut)">вкл. сарафан '+fmt(o.sarafan_remaining)+'</small>':''}${cm}</span>`}
+function pair(got,plan){return plan==null?(got?`${fmt(got)}`:'<span class="dash">—</span>'):`<span class="pair">${got?fmt(got):'<span class="zero">0</span>'} <span class="of">/ ${fmt(plan)}</span></span>`}
+function baseCell(o){return o.obshchestroy?`${fmt(o.obshchestroy)}<div class="sub2">скидка ${o.discount==null?'—':pct(o.discount)} → ${o.rate2!=null?pct(o.rate2):'разные'}</div>`:'<span class="dash">—</span>'}
+function other(o){const a=[];if(o['r_Выезд'])a.push('выезд '+fmt(o['r_Выезд']));if(o['r_Спецмонтаж'])a.push('спецмонтаж '+fmt(o['r_Спецмонтаж']));const p=(o['r_Премия']||0)+(o['r_Другое']||0);if(p)a.push('премия/др. '+fmt(p));return a.length?a.map(x=>`<div class="sub2" style="color:var(--ink2)">${x}</div>`).join(''):'<span class="dash">—</span>'}
+function badges(o){return (o.manual?'<span class="badge man" title="Объект добавлен вами вручную">вручную</span>':'')+(o.sarafan||o.sarafan_n?'<span class="badge">сарафан</span>':'')+(o.n_dup?'<span class="badge dup" title="Есть строки, похожие на дубль">дубль?</span>':'')+(o.archived?'<span class="badge arc">в архиве</span>':'')}
+function rvMark(o){const kind=o.status!==undefined?'obj':'pay',key=kind==='obj'?o.object_id:o.id;window._rv=window._rv||{};window._rv[kind+':'+key]=o;
+ if(o.review)return `<button class="rv" title="${esc('Требует проверки:\n• '+o.review_reasons.join('\n• ')+'\n\nНажмите, чтобы посмотреть и отметить «Проверено»')}" onclick="event.stopPropagation();openReview('${kind}','${esc(String(key))}')">!</button>`;
+ if(o.review_ok_at)return `<span class="rvok" title="${esc('Проверено '+iso2ru(o.review_ok_at.slice(0,10))+' '+o.review_ok_at.slice(11,16)+' — значок «!» снят.\nЕсли данные изменятся, он появится снова.\n\nБыло:\n• '+o.review_reasons.join('\n• '))}">✓</span>`;return ''}
+function objCell(o){const ad=cleanAddr(o.address);return `<div class="oid">${rvMark(o)}${esc(o.object_id)}${o.status!==undefined?badges(o):''}</div><div class="addr" title="${esc(o.address)}">${ad?esc(ad):'<span class="dash">адрес не указан</span>'}</div>`}
+const SORT={objects:{k:'signing_iso',d:-1},payments:{k:'',d:-1}};
+const SIGN_TIP='Дата, когда сделка в Амо перешла на этап «Договор подписан» или «В работе» (по истории изменений сделки). Для объектов, добавленных вручную, — дата, которую вы вписали.';
+const TIP={
+ _:0,remaining:'Ожидается = План − Получено (предоплата + 2-я выплата). Если в карточке задано «Ожидается по сарафану», добавляется и его остаток. Если пришло больше плана — показана переплата. По объектам со статусом «Получено» остаток не ждём.',
+ plan_all:'План = предоплата 2% от общестроя + 2-я выплата (3% при скидке до 5%, 2,5% — до 10%, 2% — до 15%, 1,5% — больше 15%). Плюс «Ожидается по сарафану», если вы его задали.',
+ prepay:'Получено по статье «Предоплата» / план: 2% от общестроя. Галочка — «Предоплата получена» (ставите вы). Жёлтый пунктир — по листкам пришло полностью, нажмите, чтобы отметить. Отмеченная часть считается закрытой: если в листках меньше, её остаток не входит в «Ожидается» (пометка «закрыто вручную»). Отмечены обе выплаты — статус «Получено» (кроме объектов с сарафаном).',
+ second:'Получено по статье «Общестрой» (2-я выплата) / план: общестрой × ставка по скидке. Галочка — «2-я выплата получена»; жёлтый пунктир — по листкам пришло полностью, нажмите, чтобы отметить. Отмеченная часть считается закрытой.',
+ base:'Сумма общестроя из Амо или вписанная вами в карточке. Под ней — скидка и ставка 2-й выплаты.',
+ other:'Выезды, спецмонтаж и премии из листков. Приходят, но в план не входят.',
+ sarafan_received:'Сумма ваших записей «Сарафан — получено» в карточке объекта. В план не входит, пока не задано «Ожидается по сарафану».',
+ amount:'Сумма из колонки «Расход» листка.',
+ kpi_got:'Сумма пришедших предоплат и 2-х выплат (статьи «Предоплата» и «Общестрой») по объектам с планом; плюс сарафан там, где задано «Ожидается по сарафану». Строки, исключённые как дубли, не считаются.',
+ kpi_exp:'Сумма положительных остатков «План − Получено» по объектам со статусом «Ожидается». Части, отмеченные галочкой «получена», не ждём, даже если в листках меньше.'};
+function signTitle(o){return (o.signing_manual?'Дата вписана вами вручную.':SIGN_TIP)+(o.signing_source&&!o.signing_manual?(o.signing_date?'\n\nСобытие в Амо: ':'\n\nДаты подписания нет: ')+o.signing_source:'')+(o.signing_doubt===2?'\n\n⚠ Дата сомнительная — перепроверьте в Амо.':o.signing_doubt===1?'\n\nРеальная дата подписания может быть раньше.':'')}
+function signCell(o){const w=o.signing_doubt===2?'<span class="warnmark" title="Дата сомнительная — перепроверьте в Амо">⚠</span>':'';
+ return `<span style="white-space:nowrap;cursor:help" title="${esc(signTitle(o))}">${o.signing_date?esc(o.signing_date):'<span class="dash">—</span>'}${w}</span>`}
+const qm=t=>`<span class="qm" title="${esc(t)}">?</span>`;
+
+// ---------- столбцы: встроенные + свои ----------
+const COLS={objects:{custom:[],layout:null},payments:{custom:[],layout:null}};
+const CTYPES={text:'Текст',number:'Число',money:'Деньги, ₽',date:'Дата',checkbox:'Галочка',choice:'Список вариантов'};
+const BUILTIN={
+ objects:[
+  {k:'status',l:'Статус',sort:'status',td:o=>pill(o)},
+  {k:'object',l:'Объект',sort:'object_id',fixed:1,td:o=>objCell(o)},
+  {k:'remaining',l:'Ожидается',sort:'remaining',num:1,tip:TIP.remaining,td:o=>remCell(o)},
+  {k:'plan',l:'План',sort:'plan_all',num:1,tip:TIP.plan_all,td:o=>rub(o.plan_all)},
+  {k:'prepay',l:'Предоплата',sort:'r_Предоплата',num:1,tip:TIP.prepay,td:o=>pok(o,'pre_ok')+pairK(o,'pre_ok')},
+  {k:'second',l:'2-я выплата',sort:'r_Общестрой',num:1,tip:TIP.second,td:o=>pok(o,'p2_ok')+pairK(o,'p2_ok')},
+  {k:'base',l:'Общестрой',sort:'obshchestroy',num:1,tip:TIP.base,td:o=>baseCell(o)},
+  {k:'signing',l:'Подписание',sort:'signing_iso',tip:SIGN_TIP,td:o=>signCell(o)},
+  {k:'measure',l:'Замер',sort:'measure_iso',hid:1,td:o=>esc(String(o.measure_date||'').replace(/^замер\s*/,''))||'<span class="dash">—</span>'},
+  {k:'distribution',l:'Распределение',sort:'distribution_iso',hid:1,td:o=>esc(o.distribution_date)||'<span class="dash">—</span>'},
+  {k:'deal',l:'Сделка Амо',sort:'deal_id',hid:1,td:o=>`<span class="help">${esc(o.deal_id)||'—'}</span>`},
+  {k:'other',l:'Прочее',tip:TIP.other,td:o=>other(o)},
+  {k:'comment',l:'Комментарий',td:o=>`<div class="cmt">${esc(o.comment)}</div>`},
+  {k:'sarafan_received',l:'Сарафан получено',sort:'sarafan_received',num:1,tip:TIP.sarafan_received,td:o=>o.sarafan_received?fmt(o.sarafan_received)+(o.sarafan_expected!=null?`<div class="sub2">из ${fmt(o.sarafan_expected)}</div>`:''):'<span class="dash">—</span>'}],
+ payments:[
+  {k:'month',l:'Месяц',sort:'month',td:r=>`<span style="white-space:nowrap">${monName(r.month)}</span>`},
+  {k:'object',l:'Объект',sort:'object_id',fixed:1,td:r=>objCell(r)},
+  {k:'category',l:'Статья',sort:'category',td:r=>`<span class="tag ${r.category}" title="В листке: ${esc(r.article_raw)}">${r.category}</span>${r.category==='Другое'?' <span class="help">'+esc(r.article_raw)+'</span>':''}${dupCell(r)}`},
+  {k:'amount',l:'Сумма',sort:'amount',num:1,tip:TIP.amount,td:r=>`<b class="amt">${fmt(r.amount)}</b>`},
+  {k:'estimator',l:'Сдача',sort:'estimator',td:r=>esc(r.estimator)},
+  {k:'sheet',l:'Листок',sort:'file_name',hid:1,td:r=>`<a class="lnk" onclick="event.stopPropagation();showSheet(${r.sheet_id})" title="${esc(r.file_name)}">${esc(String(r.file_name).slice(0,28))}</a>`}]};
+async function loadCols(tbl){const d=await api('api/cols?table='+tbl);COLS[tbl]=d;return d}
+function colDefs(tbl){const c=COLS[tbl],lay=c.layout||{order:[],hidden:BUILTIN[tbl].filter(x=>x.hid).map(x=>x.k)};
+ const all=[...BUILTIN[tbl],...c.custom.filter(x=>!x.archived).map(x=>({k:'cf_'+x.id,l:x.name,sort:'cf_'+x.id,num:x.type==='money'||x.type==='number',cf:x,tip:'Ваш столбец ('+CTYPES[x.type].toLowerCase()+'). Значение можно менять прямо в таблице.',td:o=>cfInput(tbl,x,o)}))];
+ const pos=k=>{const i=lay.order.indexOf(k);return i<0?1000+all.findIndex(x=>x.k===k):i};
+ all.sort((a,b)=>pos(a.k)-pos(b.k));
+ return all.map(x=>({...x,hidden:!x.fixed&&lay.hidden.includes(x.k)}))}
+function visCols(tbl){return colDefs(tbl).filter(c=>!c.hidden&&!(tbl==='payments'&&c.k==='estimator'&&est()))}
+function rowKey(tbl,o){return tbl==='objects'?o.object_id:String(o.id)}
+function cfInput(tbl,c,o){const v=o['cf_'+c.id]??'',key=esc(rowKey(tbl,o)),at=`data-cf="${c.id}" data-rk="${key}" data-tbl="${tbl}" onclick="event.stopPropagation()"`;
+ if(c.type==='checkbox')return `<input type="checkbox" class="cfchk" ${at} ${v==='1'?'checked':''}>`;
+ if(c.type==='choice'){const ops=JSON.parse(c.options||'[]');return `<select class="cfin" ${at}><option value=""></option>${ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}${v&&!ops.includes(v)?`<option selected>${esc(v)}</option>`:''}</select>`}
+ if(c.type==='date')return `<input class="cfin dt" inputmode="numeric" maxlength="10" placeholder="дд.мм.гггг" ${at} value="${esc(iso2ru(v))}">`;
+ if(c.type==='money'||c.type==='number')return `<input class="cfin num" inputmode="decimal" ${at} data-raw="${esc(v)}" value="${v===''?'':c.type==='money'?fmt(+v):esc(String(v).replace('.',','))}" placeholder="—">`;
+ return `<input class="cfin" ${at} value="${esc(v)}" placeholder="—">`}
+function bindCf(root=document){root.querySelectorAll('[data-cf]').forEach(el=>{
+ const num=el.classList.contains('num');
+ if(num){el.onfocus=()=>{el.value=(el.dataset.raw||'').replace('.',',');el.select()};}
+ el.onkeydown=e=>{if(e.key==='Enter')el.blur()};
+ el.onchange=async()=>{let v=el.type==='checkbox'?(el.checked?'1':''):el.value.trim();if(el.classList.contains('dt')){const i=dtVal(el);if(i===null){toast('Дата в формате дд.мм.гггг',true);return}v=i}
+  if(num&&v){const n=parseFloat(v.replace(/[\s\u2009\u00a0₽]/g,'').replace(',','.'));if(isNaN(n)){toast('Нужно число',true);el.value='';return}v=String(n)}
+  if(num){el.dataset.raw=v}
+  try{await api('api/cf/set',{method:'POST',body:JSON.stringify({col_id:+el.dataset.cf,row_key:el.dataset.rk,value:v})});el.classList.add('saved');setTimeout(()=>el.classList.remove('saved'),900)}catch(e){toast(e.message,true)}};
+ if(num)el.onblur=()=>{const r=el.dataset.raw;const c=(COLS[el.dataset.tbl].custom.find(x=>x.id==el.dataset.cf)||{});el.value=r===''||r==null?'':c.type==='money'?fmt(+r):r.replace('.',',')};
+})}
+function stk(cols,i){const k=cols[i].k;if(cols[0].k==='status'&&cols[1]&&cols[1].k==='object'){return i===0?'stk1':i===1?'stk2':''}return k==='object'&&i===0?'stk2 first':''}
+function thC(tbl,c){const s=SORT[tbl],on=c.sort&&s.k===c.sort;return c.sort?`<th class="${c.num?'num':''} sortable ${on?'on':''}" data-sort="${c.sort}" title="${esc(c.tip||'Нажмите, чтобы отсортировать')}">${esc(c.l)}${c.tip?' '+qm(c.tip):''}<span class="ar">${on?(s.d<0?'↓':'↑'):''}</span></th>`:`<th title="${esc(c.tip||'')}">${esc(c.l)}${c.tip?' '+qm(c.tip):''}</th>`}
+function sortRows(rows,tab){const s=SORT[tab];if(!s.k)return rows;const cf=s.k.startsWith('cf_')?(COLS[tab].custom.find(x=>'cf_'+x.id===s.k)||{}):null;
+ const v=o=>{let x=o[s.k];if(x==null||x==='')return null;if(cf&&(cf.type==='money'||cf.type==='number'))x=+x;if(typeof x==='string')x=x.toLowerCase();return x};
+ return rows.map((o,i)=>[o,i]).sort((A,B)=>{const a=v(A[0]),b=v(B[0]);if(a===b)return tab==='objects'?String(B[0].object_id).localeCompare(String(A[0].object_id)):A[1]-B[1];if(a==null)return 1;if(b==null)return -1;return (a<b?-1:1)*s.d}).map(x=>x[0])}
+function bindSort(tab){document.querySelectorAll('th[data-sort]').forEach(t=>t.onclick=e=>{if(e.target.classList.contains('qm'))return;const k=t.dataset.sort,s=SORT[tab];if(s.k===k)s.d=-s.d;else{s.k=k;s.d=-1}render()})}
+
+// ---------- менеджер столбцов ----------
+let CM=null;
+async function openCols(tbl){CM=tbl;await loadCols(tbl);drawCols();$('#mCols').classList.add('on')}
+function drawCols(){const tbl=CM,defs=colDefs(tbl),arch=COLS[tbl].custom.filter(x=>x.archived);
+ $('#colsT').textContent='Столбцы таблицы «'+(tbl==='objects'?'Объекты':'Выплаты')+'»';
+ $('#colsList').innerHTML=defs.map(c=>`<div class="citem" draggable="true" data-k="${c.k}"><span class="grip" title="Перетащите, чтобы поменять порядок">⋮⋮</span>
+  <label class="chk" style="flex:1;min-width:0">${c.fixed?'<input type="checkbox" checked disabled>':`<input type="checkbox" data-vis="${c.k}" ${c.hidden?'':'checked'}>`}
+  ${c.cf?`<input class="in sm cname" data-ren="${c.cf.id}" value="${esc(c.l)}" title="Название — можно поменять">`:`<span>${esc(c.l)}</span>`}</label>
+  <span class="help">${c.cf?CTYPES[c.cf.type]:c.fixed?'всегда виден':'встроенный'}</span>
+  ${c.cf?`<button class="icon-btn" title="Убрать в архив. Значения сохранятся, столбец можно вернуть" data-arch="${c.cf.id}">${ARCH}</button>`:'<span style="width:30px"></span>'}</div>`).join('');
+ $('#colsArch').innerHTML=arch.length?`<div class="sec" style="margin-top:16px">Архив столбцов · ${arch.length}</div>`+arch.map(x=>`<div class="citem arch"><span style="flex:1">${esc(defs.some(c=>c.cf&&c.l.toLowerCase()===x.name.toLowerCase())?x.name+' (старый, '+CTYPES[x.type].toLowerCase()+')':x.name)} <span class="help">${CTYPES[x.type]}</span></span><button class="btn sm" data-unarch="${x.id}">Вернуть</button></div>`).join('')+'<p class="help">Значения архивных столбцов хранятся в базе и вернутся вместе со столбцом.</p>':'';
+ const box=$('#colsList');let drag=null;
+ box.querySelectorAll('.citem').forEach(it=>{it.ondragstart=e=>{drag=it;it.classList.add('drag');e.dataTransfer.effectAllowed='move'};it.ondragend=()=>{it.classList.remove('drag');drag=null;saveLayout()};
+  it.ondragover=e=>{e.preventDefault();if(!drag||drag===it)return;const r=it.getBoundingClientRect();box.insertBefore(drag,e.clientY<r.top+r.height/2?it:it.nextSibling)}});
+ box.querySelectorAll('[data-vis]').forEach(c=>c.onchange=saveLayout);
+ box.querySelectorAll('[data-ren]').forEach(i=>{i.onclick=e=>e.preventDefault();i.onchange=async()=>{try{await api('api/cols/update',{method:'POST',body:JSON.stringify({id:+i.dataset.ren,name:i.value})});await loadCols(CM);toast('Столбец переименован');render()}catch(e){toast(e.message,true)}}});
+ box.querySelectorAll('[data-arch]').forEach(b=>b.onclick=async()=>{await api('api/cols/update',{method:'POST',body:JSON.stringify({id:+b.dataset.arch,archived:1})});await loadCols(CM);drawCols();render();toast('Столбец в архиве — значения сохранены')});
+ $('#colsArch').querySelectorAll('[data-unarch]').forEach(b=>b.onclick=async()=>{await api('api/cols/update',{method:'POST',body:JSON.stringify({id:+b.dataset.unarch,archived:0})});await loadCols(CM);drawCols();render();toast('Столбец возвращён')});
+}
+async function saveLayout(){const order=[...document.querySelectorAll('#colsList .citem')].map(x=>x.dataset.k),hidden=[...document.querySelectorAll('#colsList [data-vis]')].filter(c=>!c.checked).map(c=>c.dataset.vis);
+ await api('api/cols/layout',{method:'POST',body:JSON.stringify({table:CM,order,hidden})});COLS[CM].layout={order,hidden};render()}
+function initColsModal(){
+ $('#ncType').onchange=()=>{$('#ncOptsW').style.display=$('#ncType').value==='choice'?'':'none'};
+ $('#ncAdd').onclick=async()=>{const t=$('#ncType').value;try{await api('api/cols/create',{method:'POST',body:JSON.stringify({table:CM,name:$('#ncName').value,type:t,options:$('#ncOpts').value.split(/[\n,;]/)})});
+  $('#ncName').value='';$('#ncOpts').value='';await loadCols(CM);drawCols();render();toast('Столбец добавлен — значения вводите прямо в таблице')}catch(e){toast(e.message,true)}};
+ $('#colsReset').onclick=async()=>{if(!await confirmDlg('Вернуть вид по умолчанию?','Порядок и видимость встроенных столбцов станут как при установке. Ваши столбцы и их значения останутся.','Вернуть'))return;
+  await api('api/cols/layout',{method:'POST',body:JSON.stringify({table:CM,order:[],hidden:BUILTIN[CM].filter(x=>x.hid).map(x=>x.k)})});COLS[CM].layout=null;drawCols();render()};
+ $('#colsClose').onclick=()=>$('#mCols').classList.remove('on');$('#mCols').onclick=e=>{if(e.target.id==='mCols')$('#mCols').classList.remove('on')}}
+const ARCH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>';
+
+// ---------- фильтры, вкладки, чипы ----------
+function statusTabs(tab,all){const s=ST[tab],n={'':all.length,expected:all.filter(o=>o.status!=='done').length,done:all.filter(o=>o.status==='done').length};
+ return `<div class="seg big">${[['','Все'],['expected','Ожидается'],['done','Получено']].map(([v,l])=>`<button data-seg="status" data-v="${v}" class="${s.status===v?'on':''}">${l} <span class="cnt">${n[v]}</span></button>`).join('')}</div>`}
+const dd=v=>v.split('-').reverse().join('.');
+const FL={q:v=>'Поиск: «'+v+'»',sign_from:v=>'Подписание с '+dd(v),sign_to:v=>'Подписание по '+dd(v),sign_none:()=>'Без даты подписания',dist_from:v=>'Распределение с '+dd(v),dist_to:v=>'Распределение по '+dd(v),status:v=>v==='done'?'Статус: Получено':'Статус: Ожидается',with_amo:v=>v?'':'Скрыты объекты Амо без выплат',category:v=>'Статья: '+v,month:v=>'Месяц: '+monName(v),
+ review:()=>'Требует проверки',not_amo:()=>'Нет в Амо',deviates:()=>'Расходится с планом',dups:()=>'Дубли',manual:()=>'Добавлены вручную',archived:()=>'Показан архив',deleted:()=>'Только удалённые',dup:()=>'Дубли',sheet:v=>'Листок: '+((window._sheets||[]).find(x=>x.id==v)||{file_name:'№'+v}).file_name};
+const FDEF={with_amo:'1'};
+function chips(tab){const s=ST[tab];const act=Object.keys(s).filter(k=>FL[k]&&(k==='with_amo'?s[k]!=='1':s[k]));
+ if(!act.length)return '';return `<div class="chips">${act.map(k=>`<span class="chip">${esc(FL[k](s[k]))}<button title="Убрать фильтр" data-unchip="${k}">×</button></span>`).join('')}<button class="btn ghost sm" id="fresetall">Сбросить</button></div>`}
+function bindChips(tab){document.querySelectorAll('[data-unchip]').forEach(b=>b.onclick=()=>{KEEP.clear();const k=b.dataset.unchip;ST[tab][k]=FDEF[k]||'';render()});
+ const r=$('#fresetall');if(r)r.onclick=()=>{KEEP.clear();Object.keys(ST[tab]).forEach(k=>ST[tab][k]=FDEF[k]||'');render()}}
+function quick(tab,list){const s=ST[tab];return `<div class="qf">${list.map(([k,l,t,n])=>`<button class="qbtn ${s[k]==='1'?'on':''}" data-q="${k}" title="${esc(t)}">${l}${n!=null&&n!==''?` <span class="cnt">${n}</span>`:''}</button>`).join('')}</div>`}
+function bindQuick(tab){document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{KEEP.clear();const k=b.dataset.q;ST[tab][k]=ST[tab][k]==='1'?'':'1';render()})}
+function totals(rows){const t={plan:0,got:0,exp:0,over:0,closed:0,gotOut:0,n:rows.length,done:0,amo:0,vy:0,sp:0,sar:0};
+ rows.forEach(o=>{if(o.status==='done')t.done++;if(o.in_amo)t.amo++;t.vy+=o['r_Выезд']||0;t.sp+=o['r_Спецмонтаж']||0;t.sar+=o.sarafan_received||0;
+  if(o.plan_all!=null){t.plan+=o.plan_all;t.got+=o.received_all_plan;if(o.remaining>0.5&&o.status!=='done')t.exp+=o.remaining;if(o.status!=='done')t.closed+=o.closed_manual||0;if(o.remaining<-0.5)t.over+=-o.remaining}else t.gotOut+=o.received_plan});return t}
+function kpis(t){const p=t.plan?t.got/t.plan*100:0,g=p>100?100/p*100:p;
+ return `<div class="kpis"><div class="kpi" title="${esc(TIP.plan_all)}"><div class="l">План ${qm(TIP.plan_all)}</div><div class="v">${rubT(t.plan)}</div><div class="s">предоплата 2% + 2-я выплата</div></div>
+ <div class="kpi got" title="${esc(TIP.kpi_got)}"><div class="l">Получено ${qm(TIP.kpi_got)}</div><div class="v">${rubT(t.got)}</div><div class="prog" title="${p>100?'Зелёное — 100% плана, фиолетовое — сверх плана':''}"><i style="width:${g.toFixed(1)}%"></i>${p>100?`<i class="over" style="width:${(100-g).toFixed(1)}%"></i>`:''}</div><div class="s">${p>100?`<span class="ovr">${p.toFixed(0)}% плана</span> · сверх плана ${fmt(t.got-t.plan)}`:p.toFixed(0)+'% плана'}</div></div>
+ <div class="kpi exp" title="${esc(TIP.kpi_exp)}"><div class="l">Ожидается ${qm(TIP.kpi_exp)}</div><div class="v">${rubT(t.exp)}</div><div class="s">${t.over>0.5?'<span style="color:var(--over)">переплата '+fmt(t.over)+'</span> · ':''}${t.closed>0.5?`<span title="Части, отмеченные галочкой «получена», хотя в листках денег меньше — их остаток не ждём">закрыто вручную ${fmt(t.closed)}</span> · `:''}без объектов «Получено»</div></div></div>`}
+function dateRow(s){
+ return `<div class="row sub"><span class="dg"><span class="lbl">Подписание</span>${dtIn('data-f="sign_from" title="с"',s.sign_from)}<span class="dsh">–</span>${dtIn('data-f="sign_to" title="по"',s.sign_to)}</span>
+ <label class="chk"><input type="checkbox" data-f="sign_none" ${s.sign_none==='1'?'checked':''}> без даты подписания</label>
+ <span class="dg"><span class="lbl">Распределение</span>${dtIn('data-f="dist_from" title="с"',s.dist_from)}<span class="dsh">–</span>${dtIn('data-f="dist_to" title="по"',s.dist_to)}</span>
+ <label class="chk"><input type="checkbox" data-f="with_amo" ${s.with_amo==='1'?'checked':''}> объекты Амо без выплат</label></div>`}
+const dcount=s=>['sign_from','sign_to','sign_none','dist_from','dist_to'].filter(k=>s[k]).length+(s.with_amo==='1'?0:1)+(isMobile()?['review','not_amo','deviates','dups','manual','archived'].filter(k=>s[k]).length:0);
+const fcount=s=>['deleted','review','sign_from','sign_to','sign_none','dist_from','dist_to','status','not_amo','deviates','dups','manual','archived'].filter(k=>s[k]).length;
+function mcards(rows){return `<div class="cards">${rows.map(o=>`<div class="ocard" data-oid="${esc(o.object_id)}" onclick="openCard('${esc(o.object_id)}')"><div class="top"><div class="oid"><span class="mcsel" onclick="event.stopPropagation()">${selCell(o)}</span>${rvMark(o)}${esc(o.object_id)}${badges(o)}</div>${pill(o)}</div><div class="addr" style="max-width:none;white-space:normal">${esc(cleanAddr(o.address))||'<span class="dash">адрес не указан</span>'}</div>
+ <div class="n3"><div><div class="l">План</div><div class="v">${rub(o.plan_all)}</div></div><div><div class="l">Получено</div><div class="v">${rub(o.received_all_plan)}</div></div><div><div class="l">${o.remaining<-0.5?'Переплата':'Ожидается'}</div><div class="v">${remCell(o)}</div></div></div></div>`).join('')}</div>`}
+function dupBanner(){const d=(META.dups||{});if(!d.suspect)return '';const cp=(d.sheets||[]).find(s=>s.copy_of);
+ return `<div class="banner warn"><span class="bic">!</span><span class="short">⚠ ${plural(d.suspect,'возможный дубль','возможных дубля','возможных дублей')}</span><div class="long" style="flex:1"><b>Возможные дубли: ${plural(d.suspect,'строка','строки','строк')} в ${plural(d.objects,'объекте','объектах','объектах')} на ${fmt(d.suspect_sum)} ₽.</b> ${cp?`Листок «${esc(cp.file_name)}» похож на копию «${esc(cp.copy_of)}». `:''}Пока вы не решите, строки учитываются в расчёте.</div>${cp?`<button class="btn sm hide-m" onclick="document.querySelector('[data-t=sheets]').click()">К листкам</button>`:''}<button class="btn sm" onclick="showDups()">Проверить</button></div>`}
+function showDups(){Object.keys(ST.payments).forEach(k=>ST.payments[k]='');ST.payments.dup='1';document.querySelector('[data-t=payments]').click()}
+function showSheet(id){Object.keys(ST.payments).forEach(k=>ST.payments[k]='');ST.payments.sheet=String(id);closeCard();document.querySelector('[data-t=payments]').click()}
+function firstRun(){return `<div class="panel hero"><div class="ht">Загрузите первый листок</div><div class="hs">База пока пустая — после загрузки здесь появятся объекты, план и ожидаемые выплаты.</div>
+ <div class="steps"><div class="step"><b>1</b><div><div class="st">Загрузите PDF-листки</div><div class="help">Кнопка «Загрузить PDF» вверху или перетащите файлы в окно. Каждый листок — один месяц.</div></div></div>
+ <div class="step"><b>2</b><div><div class="st">Проверьте месяц и сверку</div><div class="help">Во вкладке «Листки» видно, сошлась ли сумма строк с «Итого». Месяц можно поменять.</div></div></div>
+ <div class="step"><b>3</b><div><div class="st">Отмечайте полученное</div><div class="help">В «Объектах» нажмите на статус «Ожидается», когда по объекту всё пришло. Строка не сдвинется.</div></div></div></div>
+ <div class="row" style="margin-top:16px"><button class="btn pri" onclick="openImport([])">Загрузить PDF</button><span class="help">${(META.amo||{}).n?`Список Амо уже загружен: ${META.amo.n} объектов — план по ним считается сразу.`:'Выгрузку Амо можно загрузить в «Настройки» → «Данные из Амо».'}</span></div></div>`}
+
+// ---------- Объекты ----------
+
+
+async function rObjects(){
+ const s=ST.objects;const [d]=await Promise.all([api('api/objects?'+qs({...s,status:'',not_amo:'',deviates:'',dups:'',manual:'',review:'',estimator:est()})),loadCols('objects')]);const base=d.rows;
+ const cnt={review:base.filter(o=>o.review).length,not_amo:base.filter(o=>!o.in_amo).length,deviates:base.filter(o=>o.deviation).length,dups:base.filter(o=>o.n_dup).length,manual:base.filter(o=>o.manual).length};
+ const allRows=base.filter(o=>(!s.review||o.review||KEEP.has(o.object_id))&&(!s.not_amo||!o.in_amo)&&(!s.deviates||o.deviation)&&(!s.dups||o.n_dup)&&(!s.manual||o.manual));
+ const rows=sortRows(allRows.filter(o=>!s.status||KEEP.has(o.object_id)||(s.status==='done')===(o.status==='done')),'objects');const t=totals(rows);
+ const cols=visCols('objects');
+ $('#main').innerHTML=(META.n_sheets?'':firstRun())+dupBanner()+`<div class="tools ${FOPEN?'open':''}"><div class="row"><input class="in search" type="search" data-f="q" placeholder="Поиск: ID, адрес, комментарий" value="${esc(s.q)}">
+  <button class="btn fbtn ${FOPEN?'on':''}" id="fbtn" title="Даты подписания и распределения, объекты Амо без выплат${isMobile()?', быстрые фильтры':''}">Фильтры${dcount(s)?' · '+dcount(s):''} ${FOPEN?'▴':'▾'}</button><span class="sp"></span>
+  <button class="btn" id="btnNewObj" title="Добавить объект, которого нет в Амо и листках">+ Объект</button><button class="btn hide-m" onclick="openCols('objects')" title="Показать, скрыть, переставить или добавить столбцы">⚙ Столбцы</button><button class="btn hide-m" onclick="exportX('objects')">Экспорт в Excel</button></div>
+  ${dateRow(s)}<div class="row">${statusTabs('objects',allRows)}${quick('objects',[['review','Требует проверки','Строки со значком «!»: дубли, расхождения с планом, переплата, нет в Амо, нет или сомнительная дата подписания, пустые поля в Амо, ручные правки, отличающиеся от Амо',cnt.review],['dups','Дубли','Объекты, где есть строки, похожие на повтор из другого листка',cnt.dups?cnt.dups+' объ.':''],['not_amo','Нет в Амо','Объекты из листков или добавленные вручную, которых нет в выгрузке Амо',cnt.not_amo],['deviates','Расходится с планом','Пришло не столько, сколько положено по формуле, или переплата',cnt.deviates],['manual','Вручную','Объекты, которые вы добавили сами',cnt.manual],['archived','Архив','Показать и объекты, убранные в архив',null],['deleted','Удалённые','Удалённые сделки: скрыты из списков и итогов. Откройте карточку — там кнопка «Восстановить».',null]])}</div><div class="row">${chips('objects')}</div></div>`+kpis(t)+
+ `<div class="meta"><span><b>${t.n}</b> ${plural(t.n,'объект','объекта','объектов').split(' ')[1]}: ${t.amo} из Амо${t.n-t.amo?`, ${t.n-t.amo} нет в Амо`:''}</span><span>«Получено»: <b>${t.done}</b></span><span title="${esc(TIP.other)}">выезды <b>${rubT(t.vy)}</b></span><span>спецмонтаж <b>${rubT(t.sp)}</b></span>${t.sar?`<span title="${esc(TIP.sarafan_received)}">сарафан получено <b>${rubT(t.sar)}</b></span>`:''}${t.gotOut?`<span title="Пришли предоплаты/вторые выплаты по объектам без общестроя — план по ним не посчитать">получено без плана <b>${rubT(t.gotOut)}</b></span>`:''}</div>`+
+ (rows.length?`<div class="tbl objtbl"><table><thead><tr><th class="selcell"><input type="checkbox" id="selAll" onchange="selAll(this)" title="Выбрать все видимые" aria-label="Выбрать все видимые"></th>${cols.map((c,i)=>thC('objects',c).replace('<th class="','<th class="'+stk(cols,i)+' ').replace('<th title=','<th class="'+stk(cols,i)+'" title=')).join('')}</tr></thead><tbody>`+
+ rows.map(o=>`<tr class="click ${o.archived||o.deleted?'arcrow':''}" data-oid="${esc(o.object_id)}" onclick="openCard('${esc(o.object_id)}')"><td class="selcell" onclick="event.stopPropagation()">${selCell(o)}</td>${cols.map((c,i)=>`<td class="${c.num?'num':''} ${c.cf?'cfcell':''} ${stk(cols,i)}">${c.td(o)}</td>`).join('')}</tr>`).join('')+`</tbody></table></div>`+mcards(rows)
+ :`<div class="panel empty">${base.length?'Нет объектов по выбранным фильтрам. <button class="btn sm" onclick="document.getElementById(\'fresetall\')&&document.getElementById(\'fresetall\').click()">Сбросить фильтры</button>':'Объектов пока нет. Загрузите листки, выгрузку Амо (Настройки) или добавьте объект кнопкой «+ Объект».'}</div>`);
+ bindFilters('objects');bindSort('objects');bindChips('objects');bindQuick('objects');bindCf();$('#btnNewObj').onclick=()=>openNewObj();
+ ensureSelBar();
+ $('#main').insertAdjacentHTML('beforeend','<button class="fab" id="fab" title="Добавить объект" aria-label="Добавить объект">+</button>');$('#fab').onclick=()=>openNewObj();
+}
+function closeCard(){CARD=null;$('#card').classList.remove('on')}
+const SRC=o=>[o.manual?'добавлен вручную':'',o.in_amo?(o.n_deals>1?o.n_deals+' сделки в Амо':'сделка Амо '+esc(o.deal_id||''))+(o.stage?', '+esc(o.stage):''):(o.manual?'':'в Амо нет'),o.amo_inactive?'<span style="color:var(--exp)">нет в последней выгрузке Амо</span>':''].filter(Boolean).join(' · ');
+async function openCard(id){const el0=document.querySelector('#card .scroll'),sc0=(CARD===id&&el0)?el0.scrollTop:0;await openCard0(id);if(sc0){const e2=document.querySelector('#card .scroll');if(e2)e2.scrollTop=sc0}}
+async function openCard0(id){
+ CARD=id;const [d,p,sar]=await Promise.all([api('api/objects?'+qs({q:id,estimator:est(),with_amo:'1',archived:'1',deleted:'all'})),api('api/payments?'+qs({object:id})),api('api/sarafan?object_id='+encodeURIComponent(id)),loadCols('objects')]);
+ const o=d.rows.find(x=>x.object_id===id)||{object_id:id};const r=o.remaining;
+ const remBox=r==null?['Ожидается','—','']:r<-0.5?['Переплата',fmt(-r),'color:var(--over)']:o.status==='done'&&r>0.5?['Ожидается',fmt(r)+' · не ждём','color:var(--faint)']:['Ожидается',fmt(Math.max(0,r)),r>0.5?'color:var(--exp)':'color:var(--ok)'];
+ const sl=sar.filter(x=>!x.deleted_at),sd=sar.filter(x=>x.deleted_at);const cfs=COLS.objects.custom.filter(x=>!x.archived);
+ const inp=(id,v,ph,extra='')=>`<input class="in" id="${id}" value="${esc(v??'')}" placeholder="${esc(ph)}" ${extra}>`;
+ $('#card').innerHTML=`<div class="hd"><div class="t"><h2>${esc(id)}</h2>${pill(o,true)}<button class="icon-btn" style="color:var(--mut)" onclick="closeCard()" title="Закрыть (Esc)">✕</button></div>
+  <div class="addr" style="max-width:none;white-space:normal;font-size:13.5px;margin-top:4px" title="${esc(o.address)}">${esc(cleanAddr(o.address))||'адрес не указан'}</div>
+  <div class="help" style="margin-top:4px">${SRC(o)}${badges({...o,manual:0})}</div></div>
+ <div class="scroll">
+  <div class="sum3"><div title="${esc(TIP.plan_all)}"><div class="l">План</div><div class="v">${rubT(o.plan_all)}</div></div><div><div class="l">Получено</div><div class="v" style="color:var(--ok)">${rubT(o.received_all_plan)}</div></div><div title="${esc(TIP.remaining)}"><div class="l">${remBox[0]}</div><div class="v" style="${remBox[2]}">${remBox[1]}</div></div></div>
+  ${(rvMark(o),reviewBox(o))}
+  <div class="sec">Мотивация — только от общестроя</div>
+  <div class="kv"><span>Предоплата 2%${pokc(o,'pre_ok')}</span><span class="num">${pairK(o,'pre_ok')}</span></div>
+  <div class="kv"><span>2-я выплата ${o.rate2!=null?pct(o.rate2):''}${pokc(o,'p2_ok')}</span><span class="num">${pairK(o,'p2_ok')}</span></div>
+  <div class="kv"><span>Общестрой</span><span class="num">${rubT(o.obshchestroy)} <span class="help">${o.obshchestroy_manual?'вписан вручную':o.in_amo&&o.obshchestroy?'из Амо':''}</span></span></div>
+  <div class="kv"><span>Скидка</span><span class="num">${pct(o.discount)} <span class="help">${o.discount_manual?'вписана вручную':o.discount!=null?'из Амо':''}</span></span></div>
+  <div class="sec">Сарафан — получено <span class="help" style="font-weight:400">${sl.length?'· '+fmt(o.sarafan_received||0)+' ₽':''}</span></div>
+  <div class="sarlist">${sl.map(x=>`<div class="sitem" data-sid="${x.id}"><span class="sm">${monName(x.month)}</span><b class="num">${fmt(x.amount)}</b><span class="sc">${esc(x.comment)}</span><button class="icon-btn ed" title="Изменить" onclick="editSar(${x.id})">✎</button><button class="icon-btn" title="Удалить (можно вернуть)" onclick="delSar(${x.id})">${TRASH}</button></div>`).join('')||'<div class="help">Записей пока нет. Добавьте сумму сарафана, когда она придёт в зарплате.</div>'}</div>
+  <div class="sadd2"><input class="in" id="sAmt" placeholder="Сумма, ₽" inputmode="decimal">${monSel('id="sMon" title="Месяц, в зарплату которого пришёл сарафан"',META.cur_month)}<div class="full"><input class="in" id="sCom" placeholder="Комментарий: от кого, за что (необязательно)"><button class="btn pri" id="sAdd">Добавить</button></div></div><div class="help" style="margin-top:4px">Запись сохраняется сразу.<span class="okflash" id="sOk"></span></div>
+  <div class="kv" style="margin-top:8px"><span>Итого сарафан получено</span><b class="num">${rubT(o.sarafan_received||0)}</b></div>
+  <div class="kv"><span title="Если задать — остаток (ожидается − получено) войдёт в «Ожидается» объекта и в общий итог">Ожидается по сарафану ${qm('Необязательно. Если задать — остаток войдёт в «Ожидается» объекта и в общий итог.')}</span><span class="editv" id="sxView"><b class="num">${o.sarafan_expected!=null?fmt(o.sarafan_expected)+' ₽':'<span class="dash" style="font-weight:400">не задано</span>'}</b><button class="icon-btn" title="Изменить" id="sxEdit">✎</button></span><span id="sxEd" style="display:none">${inp('cSarExp',o.sarafan_expected!=null?fmtSp(o.sarafan_expected):'','например 20 000','style="width:130px;height:30px;text-align:right" inputmode="decimal"')}</span></div>
+  ${o.sarafan_expected!=null?`<div class="kv"><span>Остаток по сарафану</span><b class="num" style="color:${o.sarafan_remaining>0.5?'var(--exp)':o.sarafan_remaining<-0.5?'var(--over)':'var(--ok)'}">${o.sarafan_remaining<-0.5?'переплата '+fmt(-o.sarafan_remaining):fmt(Math.max(0,o.sarafan_remaining))}</b></div>`:''}
+  ${sd.length?`<div class="trashhd" style="margin-top:10px" onclick="this.nextElementSibling.hidden=!this.nextElementSibling.hidden">▸ Удалённые записи · ${sd.length}</div><div hidden>${sd.map(x=>`<div class="sitem del"><span class="sm">${monName(x.month)}</span><b class="num">${fmt(x.amount)}</b><span class="sc">${esc(x.comment)}</span><button class="btn sm" onclick="restSar(${x.id})">Вернуть</button></div>`).join('')}</div>`:''}
+  <div class="sec">Вне плана</div>
+  <div class="kv"><span>Спецмонтаж</span><span class="num">${rub(o['r_Спецмонтаж'])}${o.specmontazh_amo?` <span class="help">в договоре ${fmt(o.specmontazh_amo)}</span>`:''}</span></div>
+  <div class="kv"><span>Выезды</span><span class="num">${rub(o['r_Выезд'])}</span></div>
+  <div class="kv"><span>Премия и другое</span><span class="num">${rub((o['r_Премия']||0)+(o['r_Другое']||0))}</span></div>
+  <div class="sec">Даты</div><div class="kv"><span>Замер</span><span>${esc(o.measure_date)||'—'}</span></div><div class="kv"><span>Распределение</span><span>${esc(o.distribution_date)||'—'}</span></div><div class="kv"><span title="${esc(SIGN_TIP)}">Подписание ${qm(SIGN_TIP)}</span><span>${esc(o.signing_date)||'—'}${o.signing_doubt===2||((o.review_codes||[]).includes('sign')&&o.review)?` <span class="warnmark" title="Подробности — в блоке «Требует проверки» вверху карточки">⚠</span>`:''} <span class="help">${o.signing_manual?'вписана вручную':''}</span></span></div>${o.signing_source&&!o.signing_manual&&!(o.review_codes||[]).includes('sign')?`<div class="help" style="margin-top:4px">Событие в Амо: ${esc(o.signing_source)}</div>`:''}
+  <div class="sec">Выплаты по листкам · ${p.rows.length}</div>
+  ${p.rows.length?`<table class="ctbl"><thead><tr><th>Месяц</th><th>Статья</th><th class="num">Сумма</th></tr></thead><tbody>${p.rows.map(x=>`<tr class="${x.dup_status==='excluded'?'excl':''}"><td>${monName(x.month)}</td><td><span class="tag ${x.category}" title="${esc(x.article_raw)}">${x.category}</span>${est()?'':' <span class="help">'+esc(x.estimator_code)+'</span>'}${dupCell(x)}</td><td class="num amt">${fmt(x.amount)}</td></tr>`).join('')}</tbody></table>`:'<div class="help">Выплат по листкам ещё не было</div>'}
+  <div class="sec">Ваши данные по объекту</div>
+  <label class="chk" style="margin-bottom:12px"><input type="checkbox" id="cSar" ${o.sarafan?'checked':''}> Сарафан <span class="help">(отметка в списке)</span></label>
+  <div class="fld"><label>Адрес</label>${inp('cAddr',o.m_address,o.manual?'не указан':'как в Амо / листке')}</div>
+  <div class="grid2"><div class="fld"><label>Общестрой, ₽</label>${inp('cBase',o.obshchestroy_manual?fmtSp(o.obshchestroy):'','не задан','inputmode="decimal"')}<span class="help">${o.in_amo&&!o.obshchestroy_manual&&o.obshchestroy?'В Амо: '+fmt(o.obshchestroy)+'. ':''}${o.in_amo?'Пусто — брать из Амо':'От него считается план'}</span></div>
+  <div class="fld"><label>Скидка, %</label>${inp('cDisc',o.discount_manual?o.discount:'','не задана','inputmode="decimal"')}<span class="help">${!o.discount_manual&&o.discount!=null?'В Амо: '+pct(o.discount)+'. ':''}${o.in_amo?'Пусто — брать из Амо':'Пусто — считается как 0%'}</span></div>
+  <div class="fld"><label>Спецмонтаж по договору, ₽</label>${inp('cSpec',o.m_specmontazh!=null?fmtSp(o.m_specmontazh):'','не задан','inputmode="decimal"')}<span class="help">Для справки, в план не входит</span></div>
+  <div class="fld"><label>Дата подписания</label>${dtIn('id="cSign"',o.m_signing_date?o.m_signing_date.split('.').reverse().join('-'):'','100%')}<span class="help">${o.in_amo?'Пусто — из Амо':'&nbsp;'}</span></div>
+  <div class="fld"><label>Сделка в Амо</label>${inp('cDeal',o.m_deal_id,'необязательно')}</div></div>
+  ${cfs.length?`<div class="grid2">${cfs.map(c=>`<div class="fld"><label>${esc(c.name)}</label><div class="cfcard">${cfInput('objects',c,o)}</div></div>`).join('')}</div>`:''}
+  <div class="fld"><label>Комментарий</label><textarea id="cCom" placeholder="Например: вторую выплату обещали в декабре">${esc(o.comment||'')}</textarea></div>
+  <div class="row" style="margin-top:6px">${o.deleted?`<button class="btn pri" id="cRest">Восстановить сделку</button>`:`<button class="btn ghost" id="cDel" title="Сделка пропадёт из списков и итогов. Из базы ничего не стирается: вернуть можно фильтром «Удалённые».">Удалить</button>`}${o.archived?`<button class="btn" id="cArch">Вернуть из архива</button>`:`<button class="btn ghost" id="cArch" title="Объект пропадёт из списка, но останется в базе. Вернуть — фильтр «Архив».">${ARCH} Убрать в архив</button>`}</div>
+ </div>
+ <div class="ft"><span class="help" id="cDirty" style="flex:1"></span><button class="btn" onclick="closeCard()">Закрыть</button><button class="btn pri" id="cSave" disabled>Сохранить</button></div>`;
+ $('#card').classList.add('on');bindCf($('#card'));bindDup($('#card'));
+ const dirty=()=>{$('#cSave').disabled=false;$('#cDirty').textContent='Есть несохранённые изменения'};
+ ['#cBase','#cDisc','#cCom','#cAddr','#cSpec','#cSign','#cDeal'].forEach(s=>$(s).oninput=dirty);
+ const save=async()=>{try{await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,comment:$('#cCom').value,discount:$('#cDisc').value,obshchestroy:String(parseNum($('#cBase').value)??''),m_address:$('#cAddr').value,m_specmontazh:String(parseNum($('#cSpec').value)??''),m_signing_date:(()=>{const v=dtVal($('#cSign'));if(v===null)throw new Error('Дата подписания — в формате дд.мм.гггг');return v})(),m_deal_id:$('#cDeal').value})});toast('Сохранено');await render();openCard(id)}catch(e){toast(e.message,true)}};
+ $('#cSave').onclick=save;$('#cSar').onchange=async()=>{await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,sarafan:$('#cSar').checked?1:0})});toast($('#cSar').checked?'Отмечен сарафан':'Отметка «сарафан» снята');render()};
+ $('#sxEdit').onclick=()=>{$('#sxView').style.display='none';$('#sxEd').style.display='';$('#cSarExp').focus()};moneyIn($('#cSarExp'));$('#cSarExp').onkeydown=e=>{if(e.key==='Enter')$('#cSarExp').blur();if(e.key==='Escape'){e.stopPropagation();openCard(id)}};
+ $('#cSarExp').onchange=async()=>{try{await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,sarafan_expected:$('#cSarExp').value})});toast($('#cSarExp').value?'Ожидаемый сарафан учтён в «Ожидается»':'Ожидаемый сарафан убран');await render();openCard(id)}catch(e){toast(e.message,true)}};
+ moneyIn($('#sAmt'));['#cBase','#cSpec'].forEach(s=>moneyIn($(s)));
+ $('#sAdd').onclick=async()=>{const sc=$('#card .scroll').scrollTop;try{await api('api/sarafan/add',{method:'POST',body:JSON.stringify({object_id:id,amount:String(parseNum($('#sAmt').value)??''),month:$('#sMon').value,comment:$('#sCom').value})});await render();await openCard(id);$('#card .scroll').scrollTop=sc;const f=$('#sOk');f.textContent='Добавлено ✓';setTimeout(()=>f.style.opacity=0,1800)}catch(e){toast(e.message,true)}};
+ $('#sAmt').onkeydown=$('#sCom').onkeydown=e=>{if(e.key==='Enter')$('#sAdd').click()};
+ $('#cArch').onclick=async()=>{const a=!o.archived;if(a&&!await confirmDlg('Убрать объект в архив?',`Объект <b>${esc(id)}</b> пропадёт из списка. Все данные останутся в базе. Вернуть: фильтр «Архив» → карточка → «Вернуть из архива».`,'В архив'))return;
+  await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,archived:a?1:0})});toast(a?'Объект в архиве':'Объект возвращён');if(a)closeCard();else openCard(id);render()};
+ if($('#cDel'))$('#cDel').onclick=async()=>{if(!await confirmDlg('Удалить сделку?',`Сделка <b>${esc(id)}</b> пропадёт из списков и итогов (в том числе её выплаты по месяцам). Из базы ничего не стирается. Вернуть: фильтр «Удалённые» → карточка → «Восстановить сделку».`,'Удалить'))return;
+  try{await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,deleted:1})});toast('Сделка удалена. Вернуть: фильтр «Удалённые»');closeCard();render()}catch(e){toast(e.message,true)}};
+ if($('#cRest'))$('#cRest').onclick=async()=>{try{await api('api/object/update',{method:'POST',body:JSON.stringify({object_id:id,deleted:0})});toast('Сделка восстановлена');openCard(id);render()}catch(e){toast(e.message,true)}};
+ window._sar=sar;
+}
+function editSar(sid){const x=window._sar.find(s=>s.id===sid),el=document.querySelector(`[data-sid="${sid}"]`);
+ el.outerHTML=`<div class="sadd2" data-sid="${sid}"><input class="in" id="eAmt" value="${fmtSp(x.amount)}" inputmode="decimal">${monSel('id="eMon"',x.month)}<div class="full"><input class="in" id="eCom" value="${esc(x.comment)}" placeholder="Комментарий"><button class="btn pri sm" id="eOk" style="height:34px">Сохранить</button><button class="btn sm" style="height:34px" onclick="openCard(CARD)">Отмена</button></div></div>`;moneyIn($('#eAmt'));
+ $('#eOk').onclick=async()=>{try{await api('api/sarafan/update',{method:'POST',body:JSON.stringify({id:sid,amount:String(parseNum($('#eAmt').value)??''),month:$('#eMon').value,comment:$('#eCom').value})});toast('Изменено');await render();openCard(CARD)}catch(e){toast(e.message,true)}}}
+async function delSar(sid){await api('api/sarafan/delete',{method:'POST',body:JSON.stringify({id:sid})});toast('Запись удалена — её можно вернуть внизу раздела');await render();openCard(CARD)}
+async function restSar(sid){await api('api/sarafan/restore',{method:'POST',body:JSON.stringify({id:sid})});toast('Запись возвращена');await render();openCard(CARD)}
+
+// ---------- требует проверки ----------
+function openReview(kind,key){const o=window._rv[kind+':'+key];if(!o)return;
+ $('#rvT').textContent=kind==='obj'?'Объект '+o.object_id+' — требует проверки':'Строка листка — требует проверки';
+ $('#rvB').innerHTML=`${kind==='pay'?`<div class="help" style="margin-bottom:8px">${esc(o.object_id)} · ${esc(o.category)} · ${fmt(o.amount)} ₽ · ${monName(o.month)} · ${esc(o.file_name)}</div>`:''}<ul class="rvlist">${o.review_reasons.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="help" style="margin:10px 0 0">«Проверено» уберёт значок «!». Если данные изменятся (новый листок, другая сумма, новая выгрузка Амо) — значок появится снова. Отметку можно снять в карточке объекта.</p>`;
+ $('#rvOpen').style.display=kind==='obj'?'':'none';$('#rvOpen').onclick=()=>{$('#mReview').classList.remove('on');openCard(o.object_id)};
+ $('#rvOk').onclick=async()=>{await setReview(kind,key,o,true);$('#mReview').classList.remove('on')};$('#mReview').classList.add('on')}
+async function setReview(kind,key,o,ok){await api('api/review',{method:'POST',body:JSON.stringify({kind,key:String(key),sig:o.review_sig,reasons:o.review_reasons,ok})});toast(ok?'Отмечено «Проверено»':'Отметка «Проверено» снята');KEEP.add(String(kind==='obj'?key:''));await render();if(CARD)openCard(CARD)}
+function reviewBox(o){if(!o.review_reasons||!o.review_reasons.length)return '';const k=esc(o.object_id);
+ return o.review?`<div class="banner warn sm rvbox"><span class="bic">!</span><div style="flex:1"><b>Требует проверки</b> <span class="help">· ${plural(o.review_reasons.length,'причина','причины','причин')}</span><ul class="rvlist">${o.review_reasons.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div><button class="btn sm" onclick="setReview('obj','${k}',window._rv['obj:${k}'],true)">Проверено</button></div>`
+ :`<div class="rvdone">✓ Проверено ${esc(o.review_ok_at.slice(8,10)+'.'+o.review_ok_at.slice(5,7)+' '+o.review_ok_at.slice(11,16))} <span class="help">(${esc(o.review_reasons.join('; '))})</span> <a class="lnk" onclick="setReview('obj','${k}',window._rv['obj:${k}'],false)">снять отметку</a></div>`}
+
+// ---------- новый объект ----------
+function openNewObj(){['nId','nDeal','nAddr','nBase','nSpec','nDisc','nSign','nSarExp','nCom'].forEach(i=>$('#'+i).value='');$('#nSar').checked=false;$('#nErr').innerHTML='';nPrev();$('#mObj').classList.add('on');setTimeout(()=>$('#nId').focus(),50)}
+const num=parseNum;
+const rate2=d=>{d=d||0;return d<=5?3:d<=10?2.5:d<=15?2:1.5};
+function nPrev(){const b=num($('#nBase').value),d=num($('#nDisc').value),se=num($('#nSarExp').value);
+ $('#nPrev').innerHTML=b?`План: предоплата 2% = <b>${fmt(b*.02)}</b> + 2-я выплата ${pct(rate2(d))} = <b>${fmt(b*rate2(d)/100)}</b> → <b>${fmt(b*.02+b*rate2(d)/100+(se||0))}</b> ₽${se?' (вкл. сарафан '+fmt(se)+')':''}. Объект появится со статусом «Ожидается».`:'Впишите общестрой — план посчитается сразу.'}
+function initObjModal(){['nBase','nDisc','nSarExp'].forEach(i=>$('#'+i).oninput=nPrev);['nBase','nSpec','nSarExp'].forEach(i=>moneyIn($('#'+i)));
+ $('#nSarExp').addEventListener('input',()=>{if(parseNum($('#nSarExp').value))$('#nSar').checked=true});
+ $('#nCancel').onclick=()=>$('#mObj').classList.remove('on');$('#mObj').onclick=e=>{if(e.target.id==='mObj')$('#mObj').classList.remove('on')};
+ $('#nGo').onclick=async()=>{$('#nErr').innerHTML='';const body={object_id:$('#nId').value,m_deal_id:$('#nDeal').value,m_address:$('#nAddr').value,obshchestroy:String(parseNum($('#nBase').value)??''),m_specmontazh:String(parseNum($('#nSpec').value)??''),discount:$('#nDisc').value,m_signing_date:dtVal($('#nSign'))??'bad',sarafan:$('#nSar').checked?1:0,sarafan_expected:String(parseNum($('#nSarExp').value)??''),comment:$('#nCom').value};
+  let j,ok=true;try{j=await api('api/object/create',{method:'POST',body:JSON.stringify(body)})}catch(e){ok=false;j={error:e.message,...(e.extra||{})}}
+  if(!ok){$('#nErr').innerHTML=`<div class="res err">${esc(j.error)}${j.exists?` <button class="btn sm" onclick="$('#mObj').classList.remove('on');openCard('${esc(j.exists)}')">Открыть карточку</button>`:''}</div>`;return}
+  $('#mObj').classList.remove('on');toast('Объект '+j.object_id+' добавлен');await render();openCard(j.object_id)}}
+
+// ---------- Выплаты ----------
+function dupCell(r){if(!r.dup_status)return '';const other=r.dup_sheet_id?`такая же строка в листке <a class="lnk" onclick="event.stopPropagation();showSheet(${r.dup_sheet_id})">«${esc(r.dup_file)}»</a> (${monName(r.dup_month)}); эта — в <a class="lnk" onclick="event.stopPropagation();showSheet(${r.sheet_id})">«${esc(r.file_name)}»</a>`:'';
+ if(r.dup_status==='suspect')return `<div class="dupbox" onclick="event.stopPropagation()"><span class="badge dup">Возможный дубль</span><span class="help">${other}</span><button class="btn sm" data-dup="${r.id}" data-a="not_dup" title="Строка настоящая — учитывать в расчёте">Это не дубль</button><button class="btn sm danger" data-dup="${r.id}" data-a="exclude" title="Не учитывать эту строку. Можно вернуть">Исключить из расчёта</button></div>`;
+ if(r.dup_status==='excluded')return `<div class="dupbox" onclick="event.stopPropagation()"><span class="badge arc">Исключено из расчёта</span> <span class="help">${other}</span> <button class="btn ghost sm" data-dup="${r.id}" data-a="restore">Вернуть</button></div>`;
+ return `<span class="help" onclick="event.stopPropagation()" title="${esc(other.replace(/<[^>]+>/g,''))}">не дубль · <a class="lnk" data-dup="${r.id}" data-a="restore">отменить</a></span>`}
+function bindDup(root=document){root.querySelectorAll('[data-dup]').forEach(b=>b.onclick=async e=>{e.stopPropagation();await api('api/payment/dup',{method:'POST',body:JSON.stringify({id:+b.dataset.dup,action:b.dataset.a})});
+ toast({not_dup:'Отмечено: не дубль — строка учитывается',exclude:'Строка исключена из расчёта (можно вернуть)',restore:'Строка снова отмечена как возможный дубль'}[b.dataset.a]);await loadMeta();await render();if(CARD)openCard(CARD)})}
+async function rPayments(){
+ const s=ST.payments;const [d]=await Promise.all([api('api/payments?'+qs({...s,estimator:est()})),loadCols('payments'),window._sheets?0:api('api/sheets').then(x=>window._sheets=x)]);
+ const by={};d.rows.filter(r=>r.dup_status!=='excluded').forEach(r=>by[r.category]=(by[r.category]||0)+r.amount);
+ const rows=sortRows(d.rows,'payments'),cols=visCols('payments');const ia=cols.findIndex(c=>c.k==='amount');
+ $('#main').innerHTML=(META.n_sheets?'':firstRun())+(s.dup?'':dupBanner())+`<div class="tools ptools"><div class="row"><input class="in search" type="search" data-f="q" placeholder="Поиск: ID, адрес, статья" value="${esc(s.q)}">
+ <select class="in" data-f="category"><option value="">Все статьи</option>${META.cats.map(c=>`<option ${s.category===c?'selected':''}>${c}</option>`).join('')}</select>
+ <select class="in" data-f="month"><option value="">Все месяцы</option>${META.months.map(m=>`<option value="${m}" ${s.month===m?'selected':''}>${monName(m)}</option>`).join('')}</select>
+ ${quick('payments',[['review','Требует проверки','Строки со значком «!»',d.n_review||''],['dup','Дубли','Строки, похожие на повтор из другого листка',(META.dups||{}).suspect?(META.dups.suspect+' стр.'):'']])}
+ <span class="sp"></span><button class="btn hide-m" onclick="openCols('payments')">⚙ Столбцы</button><button class="btn hide-m" onclick="exportX('payments')"><span class="t-l">Экспорт в Excel</span><span class="t-s">⬇ Excel</span></button></div><div class="row">${chips('payments')}</div>${s.dup&&d.rows.some(r=>r.dup_status==='suspect')?`<div class="banner warn sm" style="margin:0"><span class="bic">!</span><div style="flex:1">Нерешённых: <b>${d.rows.filter(r=>r.dup_status==='suspect').length}</b>. Если весь листок загружен повторно — исключите все строки разом.</div><button class="btn sm" id="bulkNot">Все показанные — не дубли</button><button class="btn sm danger" id="bulkEx">Исключить все показанные</button></div>`:''}</div>
+ <div class="kpis" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)"><div class="kpi" title="${esc(TIP.amount)}"><div class="l">Сумма · ${plural(d.rows.length,'строка','строки','строк')}</div><div class="v">${rubT(d.total)}</div>${d.excluded?`<div class="s">без исключённых дублей (${fmt(d.excluded)} ₽)</div>`:''}</div>
+ <div class="kpi"><div class="l">По статьям</div><div style="display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px">${META.cats.filter(c=>by[c]).map(c=>`<span><span class="tag ${c}">${c}</span> <b class="num">${fmt(by[c])}</b></span>`).join('')||'<span class="dash">—</span>'}</div></div></div>`+
+ (rows.length?`<div class="tbl objtbl" style="margin-top:6px"><table><thead><tr>${cols.map(c=>thC('payments',c)).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="click ${r.dup_status==='excluded'?'excl':r.dup_status==='suspect'?'susp':''}" onclick="openCard('${esc(r.object_id)}')">${cols.map(c=>`<td class="${c.num?'num':''} ${c.cf?'cfcell':''}">${c.td(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+ <tfoot><tr>${cols.map((c,i)=>i===0?`<td>Итого · ${plural(d.rows.length,'строка','строки','строк')}</td>`:i===ia?`<td class="num">${fmt(d.total)}</td>`:'<td></td>').join('')}</tr></tfoot></table></div>
+ <div class="cards">${rows.map(r=>`<div class="ocard ${r.dup_status==='excluded'?'excl':''}" onclick="openCard('${esc(r.object_id)}')"><div class="top"><div class="oid">${esc(r.object_id)}</div><b class="num amt">${fmt(r.amount)}</b></div><div style="margin-top:6px"><span class="tag ${r.category}">${r.category}</span> <span class="help">${monName(r.month)}</span></div>${dupCell(r)}</div>`).join('')}</div>`:`<div class="panel empty">${META.n_sheets?'Нет выплат по фильтру':'Выплат пока нет — загрузите листки.'}</div>`);
+ bindFilters('payments');bindChips('payments');bindSort('payments');bindQuick('payments');bindCf();bindDup();
+ const ids=d.rows.filter(r=>r.dup_status==='suspect').map(r=>r.id);
+ const bulk=async a=>{if(a==='exclude'&&!await confirmDlg('Исключить из расчёта?',`${plural(ids.length,'строка','строки','строк')} перестанут учитываться. Вернуть можно по одной — кнопкой «Вернуть» в строке.`,'Исключить'))return;await api('api/payment/dup',{method:'POST',body:JSON.stringify({ids,action:a})});toast(a==='exclude'?'Исключено строк: '+ids.length:'Отмечено «не дубль»: '+ids.length);await loadMeta();render()};
+ if($('#bulkNot')){$('#bulkNot').onclick=()=>bulk('not_dup');$('#bulkEx').onclick=()=>bulk('exclude')}
+}
+
+// ---------- По месяцам ----------
+async function rMonths(){
+ const d=await api('api/months?'+qs({estimator:est()}));const tot=d.reduce((s,m)=>s+m.total,0),mx=Math.max(1,...d.map(m=>m.total));const MC=[...META.cats,'Сарафан'].filter(c=>c!=='Сарафан'||d.some(m=>m[c]));
+ const cell=v=>v?fmt(v):'<span class="zero">0</span>';
+ $('#main').innerHTML=`<div class="tools"><div class="row"><span class="lbl">Итоги по месяцам выплаты${est()?' — '+esc(est()):' — все сметчики'}. Сарафан — ваши ручные записи из карточек объектов.</span><span class="sp"></span><button class="btn" onclick="exportX('months')">Экспорт в Excel</button></div></div>`+
+ (d.length?`<div class="kpis"><div class="kpi"><div class="l">Всего за ${d.length} ${d.length===1?'месяц':d.length<5?'месяца':'месяцев'}</div><div class="v">${rubT(tot)}</div></div><div class="kpi"><div class="l">В среднем за месяц</div><div class="v">${rubT(tot/d.length)}</div></div><div class="kpi"><div class="l">Лучший месяц</div><div class="v">${rubT(mx)}</div><div class="s">${monName(d.find(m=>m.total===mx).month)}</div></div></div>
+ <div class="panel" style="margin:12px 0"><div class="mchart">${d.map(m=>`<div class="mrow"><span>${monName(m.month)}</span><div class="mbar" style="width:${(m.total/mx*100).toFixed(1)}%">${MC.filter(c=>m[c]).map(c=>`<i title="${c}: ${fmt(m[c])}" style="width:${(m[c]/m.total*100).toFixed(2)}%;background:${CATC[c]}"></i>`).join('')}</div><b class="num">${fmt(m.total)}</b></div>`).join('')}</div>
+ <div class="legend">${MC.map(c=>`<span style="--c:${CATC[c]}">${c}</span>`).join('')}</div></div>
+ <div class="tbl mtbl" style="max-height:none;min-height:0"><table><thead><tr><th>Месяц</th><th class="num">Всего</th>${MC.map(c=>`<th class="num">${c}</th>`).join('')}<th class="num">Строк</th></tr></thead><tbody>${d.map(m=>`<tr class="click" onclick="Object.keys(ST.payments).forEach(k=>ST.payments[k]='');ST.payments.month='${m.month}';document.querySelector('[data-t=payments]').click()"><td>${monName(m.month)}</td><td class="num"><b>${fmt(m.total)}</b></td>${MC.map(c=>`<td class="num">${cell(m[c])}</td>`).join('')}<td class="num help">${m.n}</td></tr>`).join('')}</tbody>${d.length>1?`<tfoot><tr><td>Всего</td><td class="num">${fmt(tot)}</td>${MC.map(c=>`<td class="num">${cell(d.reduce((s,m)=>s+(m[c]||0),0))}</td>`).join('')}<td></td></tr></tfoot>`:''}</table></div>`:firstRun());
+}
+
+// ---------- Листки ----------
+const TRASH='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+let SHOWTRASH=false;
+async function rSheets(){
+ const all=await api('api/sheets'),d=all.filter(s=>!s.deleted_at),tr=all.filter(s=>s.deleted_at);
+ const chk=s=>s.check_status.startsWith('совпадает')?`<span class="chkok">✓ ${esc(s.check_status)}</span>`:`<span class="chkbad">⚠ ${esc(s.check_status)}</span>`;
+ const row=(s,del)=>`<tr class="${del?'trash':''}"><td>${del?monName(s.month):monSel(`onchange="setMonth(${s.id},this.value)" style="height:30px" title="Месяц выплаты — можно поменять"`,s.month)}</td><td><div style="font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(s.file_name)}">${del?esc(s.file_name):`<a class="lnk" onclick="showSheet(${s.id})" title="Показать строки листка">${esc(s.file_name)}</a>`}</div><div class="sub2">${plural(s.rows_count,'строка','строки','строк')} · ${esc(s.source)} · ${esc(iso2ru(s.imported_at.slice(0,10))+' '+s.imported_at.slice(11,16))}</div>${!del&&s.copy_of?`<div class="copyw"><span class="badge dup">Похоже на копию «${esc(s.copy_of_name)}»</span> <a class="lnk" onclick="delSheet(${s.id},true)">Убрать в корзину</a></div>`:''}</td><td>${esc(s.estimator)}</td><td class="num">${fmt(s.total_pdf||0)}</td><td class="num">${fmt(s.total_rows||0)}</td><td>${chk(s)}</td>
+ <td style="text-align:right">${del?`<button class="btn sm" onclick="restoreSheet(${s.id})">Вернуть</button>`:`<button class="icon-btn rowact" title="Убрать в корзину" onclick="delSheet(${s.id})">${TRASH}</button>`}</td></tr>`;
+ const head='<thead><tr><th>Месяц</th><th>Файл</th><th>Сдача</th><th class="num">Итого в PDF</th><th class="num">Сумма строк</th><th>Сверка с «Итого»</th><th></th></tr></thead>';
+ window._sheets=all;
+ $('#main').innerHTML=(d.length?'':firstRun())+`<div class="tools"><div class="row"><span class="lbl">Загруженные листки всех сметчиков. Месяц можно поменять прямо в таблице, имя файла открывает его строки.</span></div></div>`+
+ (d.length?`<div class="tbl" style="max-height:none;min-height:0"><table>${head}<tbody>${d.map(s=>row(s,false)).join('')}</tbody></table></div>`+
+ `<p class="help" style="margin:10px 2px">«Совпадает с округлением» — в листке суммы строк показаны без копеек, а «Итого» посчитано с копейками, поэтому разница в несколько рублей нормальна (допуск — до 1 ₽ на строку). Один и тот же файл второй раз не загрузится.</p>`:'')+
+ (tr.length?`<div class="trashhd" onclick="SHOWTRASH=!SHOWTRASH;rSheets()">${SHOWTRASH?'▾':'▸'} Корзина · ${tr.length}</div>${SHOWTRASH?`<div class="tbl" style="max-height:none;min-height:0"><table>${head}<tbody>${tr.map(s=>row(s,true)).join('')}</tbody></table></div><p class="help">Листки в корзине не участвуют в расчётах, но все их строки сохранены — «Вернуть» восстанавливает листок полностью.</p>`:''}`:'');
+}
+async function setMonth(id,m){if(!m)return;await api('api/sheet/update',{method:'POST',body:JSON.stringify({id,month:m})});toast('Месяц изменён');loadMeta()}
+async function delSheet(id,isCopy){const s=window._sheets.find(x=>x.id===id);
+ if(!await confirmDlg(isCopy?'Убрать копию в корзину?':'Убрать листок в корзину?',`${isCopy?`<p style="margin:0 0 10px">Этот листок совпадает с «${esc(s.copy_of_name)}»: тот же сметчик, те же строки и тот же «Итого».</p>`:''}<b>${esc(s.file_name)}</b><br><span class="help">${esc(s.estimator)} · ${plural(s.rows_count,'строка','строки','строк')} · ${fmt(s.total_pdf||0)} ₽ · ${monName(s.month)}</span><p style="margin:12px 0 0">Строки листка перестанут учитываться в расчётах, но сохранятся в базе. Вернуть можно в любой момент: «Листки» → «Корзина» → «Вернуть».</p>`,'Убрать в корзину'))return;
+ await api('api/sheet/delete',{method:'POST',body:JSON.stringify({id})});toast('Листок в корзине');await loadMeta();render()}
+async function restoreSheet(id){await api('api/sheet/restore',{method:'POST',body:JSON.stringify({id})});toast('Листок восстановлен');await loadMeta();render()}
+
+// ---------- Настройки ----------
+async function rSettings(){
+ const c=META.cfg,a=META.amo||{};
+ $('#main').innerHTML=`<div class="stack2"><div>
+ <div class="panel"><h3>Данные из Амо</h3><div class="bd">
+ ${a.n?`<div class="kv"><span>Последняя загрузка</span><span>${esc(String(a.t||'').replace(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d).*/,'$3.$2.$1 в $4'))}${META.amo_file?` <span class="help">· ${esc(META.amo_file)}</span>`:''}</span></div><div class="kv"><span>В списке</span><span>${plural(a.n,'объект','объекта','объектов')} · ${plural(a.deals,'сделка','сделки','сделок')}</span></div>${a.inactive?`<div class="kv"><span>Нет в последней выгрузке</span><span>${plural(a.inactive,'сделка','сделки','сделок')} <span class="help">(не удалены, помечены в карточке)</span></span></div>`:''}`:'<div class="help" style="margin-bottom:8px">Выгрузка Амо ещё не загружена.</div>'}
+ <p class="help" style="margin:10px 0 0">Выгрузите сделки «в работе» из Амо в CSV, Excel или текст с разделителем «|» и загрузите сюда. Повторная загрузка обновляет данные: ваши статусы, комментарии, сарафан и вписанные вручную поля не трогаются. Сделки, которых нет в новом файле, не удаляются — они помечаются «нет в последней выгрузке».</p></div>
+ <div class="ft"><input type="file" id="amoFile" accept=".csv,.xlsx,.txt" hidden><button class="btn" onclick="$('#amoFile').click()">⬆ Загрузить выгрузку Амо…</button><button class="btn ghost" id="amoTpl">Шаблон CSV</button></div></div>
+ <div class="panel"><h3>Основное</h3><div class="bd">
+ <div class="fld"><label>Сметчик по умолчанию</label><input class="in" id="sEst" value="${esc(c.default_estimator)}"><span class="help">Так, как написано в колонке «Сдача» листка, например «Староверов Александр САН».</span></div>
+ </div><div class="ft"><span class="sp" style="flex:1"></span><button class="btn pri" id="sSave">Сохранить</button></div></div>
+ <div class="panel"><h3>Резервная копия</h3><div class="bd">
+ <p class="help" style="margin:0">Все данные (листки, статусы, галочки, комментарии, сарафан, свои столбцы, сделки Амо) хранятся только в этом браузере на этом устройстве. Чтобы не потерять их при очистке браузера или перенести на другой компьютер, сохраните копию в файл и потом загрузите её обратно.</p></div>
+ <div class="ft"><button class="btn pri" id="bkSave">⬇ Сохранить копию (JSON)</button><input type="file" id="bkFile" accept=".json,application/json" hidden><button class="btn" onclick="$('#bkFile').click()">⬆ Загрузить копию (JSON)…</button></div></div>
+</div><div>
+ <div class="panel"><h3>О программе</h3><div class="bd"><div class="kv"><span>Версия</span><span>${esc(META.version)}</span></div><div class="kv"><span>Сметчик</span><span>Староверов Александр САН</span></div><div class="kv"><span>Где хранятся данные</span><span>только в этом браузере</span></div><p class="help" style="margin:10px 0 0">Работает прямо в браузере, данные никуда не отправляются. PDF-листки разбираются на вашем устройстве.</p></div></div>
+ <div class="panel"><h3>Как считается</h3><div class="bd" style="color:var(--ink2)">Мотивация — только от общестроя, спецмонтаж не входит.<br>Предоплата — 2% общестроя.<br>2-я выплата по скидке: до 5% включительно — 3%, до 10% — 2,5%, до 15% — 2%, больше 15% — 1,5%.
+ <p class="help" style="margin:10px 0 0"><b>План</b> = предоплата + 2-я выплата (+ «Ожидается по сарафану», если задано). <b>Получено</b> = пришедшие предоплата и общестрой (+ сарафан, если задано ожидание). <b>Ожидается</b> = План − Получено; если получено больше плана — это <b>переплата</b>.<br><b>Сарафан</b> — ваши ручные записи в карточке объекта; в «По месяцам» идёт отдельной строкой.<br><b>Возможный дубль</b> — строка, у которой объект, статья и сумма (±1 ₽) совпадают со строкой другого листка. Решите: «Это не дубль» или «Исключить из расчёта» (можно вернуть).</p></div></div>
+</div></div>`;
+ $('#sSave').onclick=async()=>{await api('api/settings',{method:'POST',body:JSON.stringify({default_estimator:$('#sEst').value})});toast('Сохранено');await loadMeta();render()};
+ $('#amoTpl').onclick=()=>downloadText('Шаблон_Амо.csv',ZPTpl());
+ $('#bkSave').onclick=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');downloadText('ЗП_база_САН_копия_'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'.json',ZPStore.exportBackup(),'application/json');toast('Копия сохранена в файл')};
+ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!await confirmDlg('Загрузить резервную копию?','Текущие данные в этом браузере будут заменены данными из файла <b>'+esc(f.name)+'</b>. Если текущие данные нужны — сначала сохраните копию.','Загрузить'))return;
+  try{await ZPStore.importBackup(await f.text());toast('Копия загружена');await loadMeta();render()}catch(err){toast('Копия: '+err.message,true)}};
+ $('#amoFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=await api('api/amo/import',{method:'POST',headers:{'X-File-Name':encodeURIComponent(f.name)},body:f});toast(`Амо: загружено ${plural(r.n,'сделка','сделки','сделок')}${r.inactive?', нет в выгрузке: '+r.inactive:''}`);await loadMeta();render()}catch(err){toast('Амо: '+err.message,true)}};
+}
+function exportX(view,extra={}){const f=view==='payments'?ST.payments:view==='objects'?ST.objects:{};const r=ZPStore.exportCsv({view,...f,...extra,estimator:est()});downloadText(r.name,r.text);toast('Файл сохранён: '+r.name+' (открывается в Excel)')}
+
+// ---------- Загрузка PDF ----------
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' МБ':Math.max(1,Math.round(n/1024))+' КБ';
+function openImport(files){PEND=files||[];const cm=$('#impMonth').value||META.cur_month;$('#impMonth').innerHTML=monOpts(cm);$('#impMonth').value=cm;$('#impRes').innerHTML='';showPend();$('#mImport').classList.add('on')}
+function showPend(){$('#impFiles').innerHTML=PEND.map(f=>`<div class="fitem"><span class="tag Выезд">PDF</span><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="help">${kb(f.size)}</span></div>`).join('');$('#impGo').disabled=!PEND.length;$('#impGo').textContent=PEND.length>1?`Загрузить ${PEND.length} файла`:'Загрузить'}
+const closeImp=()=>{$('#mImport').classList.remove('on');render()};
+$('#btnImport').onclick=()=>openImport([]);$('#impClose').onclick=closeImp;
+$('#mImport').onclick=e=>{if(e.target.id==='mImport')closeImp()};$('#mConfirm').onclick=e=>{if(e.target.id==='mConfirm')$('#cfNo').click()};
+$('#dz').onclick=()=>$('#fileIn').click();$('#fileIn').onchange=e=>{PEND=[...PEND,...e.target.files];showPend();e.target.value=''};
+['dragenter','dragover'].forEach(ev=>$('#dz').addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();$('#dz').classList.add('hot')}));
+$('#dz').addEventListener('dragleave',()=>$('#dz').classList.remove('hot'));
+$('#dz').addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();dragN=0;$('#drop').classList.remove('on');$('#dz').classList.remove('hot');PEND=[...PEND,...[...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name))];showPend()});
+$('#impGo').onclick=async()=>{const m=$('#impMonth').value||META.cur_month;$('#impGo').disabled=true;
+ for(const f of PEND){let r;try{r=await api('api/import?month='+m,{method:'POST',headers:{'X-File-Name':encodeURIComponent(f.name)},body:f})}catch(e){r={status:'error',file:f.name,text:e.message}}
+  let cls='err',main='';
+  if(r.status==='imported'){const good=r.check.startsWith('совпадает');cls=good?'ok':'warn';main=`<b>${esc(r.estimator)}</b> · ${plural(r.rows,'строка','строки','строк')} · ${fmt(r.total_pdf||0)} ₽ — ${good?'✓ ':'⚠ '}${esc(r.check)}${(()=>{const w=r.warnings.filter(x=>!good||!x.startsWith('Сумма строк'));return w.length?'<div class="help">'+w.map(esc).join('<br>')+'</div>':''})()}${r.dups?`<div style="margin-top:6px;color:var(--exp)"><b>⚠ ${plural(r.dups,'строка похожа','строки похожи','строк похожи')} на уже загруженные</b> (тот же объект, статья и сумма в другом листке). Проверьте во «Выплатах» → «Возможные дубли».</div>`:''}`;if(r.dups)cls='warn'}
+  else if(r.status==='duplicate'){cls='warn';main=`<b>${esc(r.file)}</b> — ${r.trash?'лежит в корзине':'уже загружен'} как «${esc(r.as||'')}», пропущен`}
+  else if(r.status==='restored'){cls='ok';main=`Восстановлен из корзины <span class="help">(${esc(r.text)})</span>`}
+  else main=`Не загружен: ${esc(r.text)}`;
+  $('#impRes').insertAdjacentHTML('beforeend',`<div class="res ${cls}">${main}<div class="fn" title="${esc(r.file)}">${esc(r.file)}</div></div>`)}
+ PEND=[];showPend();await loadMeta();render()};
+let dragN=0;
+addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dragN++;$('#drop').classList.add('on')}});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').classList.remove('on')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();if(![...e.dataTransfer.types].includes('Files'))return;dragN=0;$('#drop').classList.remove('on');const fs=[...e.dataTransfer.files].filter(f=>/\.pdf$/i.test(f.name));if(fs.length)openImport(fs);else toast('Нужны PDF-файлы',true)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#mConfirm').classList.contains('on'))$('#cfNo').click();else if($('#mReview').classList.contains('on'))$('#mReview').classList.remove('on');else if($('#mCols').classList.contains('on'))$('#mCols').classList.remove('on');else if($('#mObj').classList.contains('on'))$('#mObj').classList.remove('on');else if($('#mImport').classList.contains('on'))closeImp();else closeCard()}});
+initColsModal();initObjModal();$('#mReview').onclick=e=>{if(e.target.id==='mReview')$('#mReview').classList.remove('on')};
+let RW=isMobile();addEventListener('resize',()=>{if(isMobile()!==RW){RW=isMobile();render()}});
+function ZPTpl(){return '﻿'+['ID сделки','ID объекта','Этап','Адрес','Дата замера','Дата распределения','Дата подписания','Источник даты подписания','Общестрой','Спецмонтаж','Скидка','Бюджет','Сарафан','Комментарий'].join(';')+'\r\n'+['41572945','4110826216945','В работе','г. Москва, Южнопортовая ул., 52','20.10.2026','21.10.2026','01.11.2026','история изменений Амо','1326142','0','0','1326142','нет',''].join(';')}
+// ---------- ключ доступа и предзагруженные сделки ----------
+const KEY_LS='zp_san_key';
+function keyFromHash(){const m=/(?:^|[#&])k=([A-Za-z0-9_\-]+)/.exec(location.hash);return m?m[1]:''}
+function askKey(msg){return new Promise(res=>{$('#gate').classList.add('on');$('#gateErr').textContent=msg||'';const go=()=>{const v=$('#gateKey').value.trim().replace(/^.*#k=/,'');if(!v){$('#gateErr').textContent='Введите ключ';return}$('#gate').classList.remove('on');res(v)};
+ $('#gateGo').onclick=go;$('#gateKey').onkeydown=e=>{if(e.key==='Enter')go()};setTimeout(()=>$('#gateKey').focus(),50)})}
+async function unlockDeals(){
+ let enc=null;
+ try{const r=await fetch('deals.enc.json',{cache:'no-store'});if(r.ok)enc=await r.json()}catch(e){}
+ if(!enc||!enc.ct)return;
+ const sig=(enc.iv||'')+'|'+(enc.ct||'').length;
+ let key=keyFromHash(),msg='';
+ if(!key){try{key=localStorage.getItem(KEY_LS)||''}catch(e){}}
+ for(;;){
+  if(!key)key=await askKey(msg);
+  try{const payload=await ZPStore.decryptDeals(enc,key);try{localStorage.setItem(KEY_LS,key)}catch(e){}
+   if(keyFromHash())history.replaceState(null,'',location.pathname+location.search);
+   await ZPStore.applyPreload(payload,sig);return}
+  catch(e){msg='Ключ не подошёл. Проверьте, что скопировали его целиком.';key='';try{localStorage.removeItem(KEY_LS)}catch(e2){}}
+ }
+}
+(async()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js'}catch(e){}
+ await ZPStore.init();await unlockDeals();
+ await loadMeta();const h=location.hash.slice(1)==='amo'?'settings':location.hash.slice(1);const b=h&&document.querySelector(`[data-t="${h}"]`);if(b)b.click();else render()})();
+</script></body></html>
